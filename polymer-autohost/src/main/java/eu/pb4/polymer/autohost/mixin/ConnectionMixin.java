@@ -17,25 +17,27 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(value = Connection.class, priority = 10000)
 public class ConnectionMixin implements ConnectionExt {
     @Unique
-    private String connAddress = "";
-    @Unique
-    private int connPort = -1;
+    private String resourceAddress = "<undefined address!>";
 
     @Override
-    public void polymerAutoHost$setAddress(String address, int port) {
-        this.connAddress = address;
-        this.connPort = port;
+    public void polymerAutoHost$setAddress(String host, int port) {
+        var split = host.indexOf('?');
+        if (split >= 0) {
+            host = host.substring(0, split);
+        }
+
+        if (host.indexOf(':') >= 0) {
+            this.resourceAddress = "[" + host + "]:" + port;
+        } else {
+            this.resourceAddress = host + ':' + port;
+        }
     }
 
     @Override
-    public String polymerAutoHost$getAddress() {
-        return this.connAddress;
+    public String polymerAutoHost$getFullAddress() {
+        return this.resourceAddress;
     }
 
-    @Override
-    public int polymerAutoHost$getPort() {
-        return this.connPort;
-    }
 
     @Inject(method = "configureSerialization", at = @At("TAIL"))
     private static void addHttpHandlers(ChannelPipeline pipeline, PacketFlow side, boolean bl, BandwidthDebugMonitor packetSizeLogger, CallbackInfo ci) {
