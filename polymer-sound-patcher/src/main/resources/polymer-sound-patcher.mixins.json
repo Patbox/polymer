@@ -8,10 +8,10 @@
     "ByteBufCodecsHolderMixin",
     "ServerLevelMixin",
     "block.BlockItemMixin",
-    "block.BuiltInRegistriesMixin",
     "block.EntityMixin",
     "block.LivingEntityMixin",
-    "block.ServerLevelMixin"
+    "block.ServerLevelMixin",
+    "block.SynchronizeRegistriesTaskMixin"
   ],
   "client": [
   ],

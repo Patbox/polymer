@@ -4,7 +4,9 @@ import com.mojang.authlib.GameProfile;
 import eu.pb4.polymer.common.impl.CommonImplPacketKeys;
 import eu.pb4.polymer.networking.impl.PacketListenerImplExtension;
 import io.netty.buffer.ByteBuf;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.registries.IdMapProvider;
 import net.minecraft.network.Connection;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.VarInt;
@@ -22,22 +24,27 @@ public class ContextByteBuf extends RegistryFriendlyByteBuf {
     private final int version;
 
     public static ContextByteBuf of(PacketContext context, int version, ByteBuf buf) {
-        RegistryAccess registryManager = null;
+        HolderGetter.Provider holderGetterProvider = null;
+        IdMapProvider idMapProvider = null;
 
         if (buf instanceof RegistryFriendlyByteBuf reg) {
-            registryManager = reg.registryAccess();
+            holderGetterProvider = reg.registries();
+            idMapProvider = reg.ids();
         } else {
-            registryManager = context.get(PacketContext.REGISTRY_ACCESS);
+            var registry = context.get(PacketContext.REGISTRY_ACCESS);
+            holderGetterProvider = registry;
+            idMapProvider = registry;
         }
-        if (registryManager == null) {
-            registryManager = RegistryAccess.EMPTY;
+        if (holderGetterProvider == null) {
+            holderGetterProvider = RegistryAccess.EMPTY;
+            idMapProvider = RegistryAccess.EMPTY;
         }
 
-        return new ContextByteBuf(context, version, buf, registryManager);
+        return new ContextByteBuf(context, version, buf, holderGetterProvider, idMapProvider);
     }
 
-    public ContextByteBuf(PacketContext context, int version, ByteBuf buf, RegistryAccess registryManager) {
-        super(buf, registryManager);
+    public ContextByteBuf(PacketContext context, int version, ByteBuf buf, HolderGetter.Provider registryManager, IdMapProvider idMapProvider) {
+        super(buf, registryManager, idMapProvider);
         this.context = context;
         this.version = version;
     }

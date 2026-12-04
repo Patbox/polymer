@@ -205,7 +205,7 @@ public record ModelElement(Vec3 from, Vec3 to, Map<Direction, Face> faces, Optio
         }
 
         public Builder lightEmission(int lightEmission) {
-            this.lightEmission = Mth.clamp(lightEmission, 0, 15);
+            this.lightEmission = Math.clamp(lightEmission, 0, 15);
             return this;
         }
 

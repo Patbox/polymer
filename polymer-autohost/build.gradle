@@ -13,6 +13,11 @@ sourceSets {
 
 loom {
     runs {
+        testmodClient {
+            client()
+            name = "(Core) Testmod Client"
+            source sourceSets.testmod
+        }
         testmodServer {
             server()
             ideConfigGenerated project.rootProject == project
@@ -20,6 +25,10 @@ loom {
             source sourceSets.testmod
         }
     }
+}
+
+def projectHack(value) {
+    return project(value)
 }
 
 dependencies {
@@ -46,11 +55,12 @@ dependencies {
     //}
     //api include('io.netty:netty-codec-http:4.1.82.Final')
 
-    project(":polymer-core").afterEvaluate {
-        testmodImplementation project(":polymer-core").sourceSets.testmod.output
+    projectHack(":polymer-core").afterEvaluate {
+        testmodImplementation projectHack(":polymer-core").sourceSets.testmod.output
     }
-    project(":polymer-blocks").afterEvaluate {
-        testmodImplementation project(":polymer-blocks").sourceSets.testmod.output
+
+    projectHack(":polymer-blocks").afterEvaluate {
+        testmodImplementation projectHack(":polymer-blocks").sourceSets.testmod.output
     }
 }
 

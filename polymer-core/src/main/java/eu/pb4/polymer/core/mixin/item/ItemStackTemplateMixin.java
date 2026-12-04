@@ -9,6 +9,7 @@ import eu.pb4.polymer.core.api.item.PolymerItemUtils;
 import eu.pb4.polymer.core.impl.PolymerImplUtils;
 import eu.pb4.polymer.core.impl.networking.TransformingPacketCodec;
 import net.fabricmc.fabric.api.networking.v1.context.PacketContext;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -54,12 +55,14 @@ public class ItemStackTemplateMixin {
     private static StreamCodec<RegistryFriendlyByteBuf, ItemStackTemplate> patchPacketCodec(StreamCodec<RegistryFriendlyByteBuf, ItemStackTemplate> streamCodec) {
         return new TransformingPacketCodec<>(streamCodec, (buf, content) -> { // Encode
             if (PolymerCommonUtils.isServerNetworkingThread()) {
-                return fromPossiblyEmpty(PolymerItemUtils.getPolymerItemStack(createUnsafe(content), PacketContext.orElseThrow(), buf.registryAccess()));
+                var context = PacketContext.orElseThrow();
+                return fromPossiblyEmpty(PolymerItemUtils.getPolymerItemStack(createUnsafe(content), context, buf.registries() instanceof HolderLookup.Provider provider ? provider : context.orElseThrow(PacketContext.REGISTRY_ACCESS)));
             }
             return content;
         }, (buf, content) -> { // Decode
             if (PolymerCommonUtils.isServerNetworkingThread()) {
-                return fromPossiblyEmpty(PolymerItemUtils.getRealItemStack(createUnsafe(content), PacketContext.orElseThrow(), buf.registryAccess()));
+                var context = PacketContext.orElseThrow();
+                return fromPossiblyEmpty(PolymerItemUtils.getRealItemStack(createUnsafe(content), context, buf.registries() instanceof HolderLookup.Provider provider ? provider : context.orElseThrow(PacketContext.REGISTRY_ACCESS)));
             }
             return content;
         });

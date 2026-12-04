@@ -3,6 +3,8 @@ package eu.pb4.polymer.core.impl.networking.entry;
 import eu.pb4.polymer.core.api.item.PolymerItemUtils;
 import eu.pb4.polymer.core.impl.PolymerImpl;
 import eu.pb4.polymer.networking.api.ContextByteBuf;
+import net.fabricmc.fabric.api.networking.v1.context.PacketContext;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
@@ -43,7 +45,7 @@ public record PolymerItemEntry(int numId, Identifier identifier, ItemStack repre
     }
 
     public static void writeSafeItemStack(ContextByteBuf buf, ItemStack originalStack) {
-        var writtenStack = PolymerItemUtils.getPolymerItemStack(originalStack, buf.packetContext(), buf.registryAccess());
+        var writtenStack = PolymerItemUtils.getPolymerItemStack(originalStack, buf.packetContext(), buf.registries() instanceof HolderLookup.Provider provider ? provider : buf.packetContext().orElseThrow(PacketContext.REGISTRY_ACCESS));
         var isSafeWrite = !PolymerItemUtils.isPolymerServerItem(writtenStack, buf.packetContext());
 
         if (buf.version() >= 16) {

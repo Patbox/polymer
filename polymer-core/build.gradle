@@ -37,6 +37,10 @@ processResources {
     }
 }
 
+def projectHack(value) {
+    return project(value)
+}
+
 dependencies {
     //modRuntime "supercoder79:databreaker:0.2.7"
 
@@ -91,7 +95,7 @@ dependencies {
     compileOnly (project(path: ':polymer-virtual-entity'))
     localRuntime (project(path: ':polymer-virtual-entity'))
 
-    project(":polymer-sound-patcher").afterEvaluate {
+    projectHack(":polymer-sound-patcher").afterEvaluate {
         testmodImplementation project(":polymer-sound-patcher")
     }
 }

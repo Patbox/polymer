@@ -5,6 +5,7 @@ import eu.pb4.polymer.common.api.PolymerCommonUtils;
 import eu.pb4.polymer.core.api.item.PolymerItemUtils;
 import eu.pb4.polymer.core.impl.networking.TransformingPacketCodec;
 import eu.pb4.polymer.core.impl.other.ComponentChangesMap;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentExactPredicate;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
@@ -20,14 +21,16 @@ public class ItemCostMixin {
         return new TransformingPacketCodec<>(original, (buf, tradedItem) -> {
             if (PolymerCommonUtils.isServerNetworkingThread()) {
                 var input = tradedItem.itemStack();
-                var stack = PolymerItemUtils.getPolymerItemStack(input, PacketContext.orElseThrow(), buf.registryAccess());
+                var context = PacketContext.orElseThrow();
+                var stack = PolymerItemUtils.getPolymerItemStack(input, context, buf.registries() instanceof HolderLookup.Provider provider ? provider : context.orElseThrow(PacketContext.REGISTRY_ACCESS));
                 return stack != input ? new ItemCost(stack.typeHolder(), stack.getCount(), DataComponentExactPredicate.allOf(new ComponentChangesMap(stack.getComponentsPatch()))) : tradedItem;
             }
             return tradedItem;
         }, (buf, tradedItem) -> {
             if (PolymerCommonUtils.isServerNetworkingThread()) {
                 var input = tradedItem.itemStack();
-                var stack = PolymerItemUtils.getRealItemStack(input, PacketContext.orElseThrow(), buf.registryAccess());
+                var context = PacketContext.orElseThrow();
+                var stack = PolymerItemUtils.getRealItemStack(input, context, buf.registries() instanceof HolderLookup.Provider provider ? provider : context.orElseThrow(PacketContext.REGISTRY_ACCESS));
                 return stack != input ? new ItemCost(stack.typeHolder(), stack.getCount(), DataComponentExactPredicate.allOf(new ComponentChangesMap(stack.getComponentsPatch()))) : tradedItem;
             }
             return tradedItem;

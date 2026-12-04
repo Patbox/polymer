@@ -22,6 +22,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import org.jspecify.annotations.NonNull;
 
 import java.util.List;
+import java.util.Optional;
 
 public class TestPickaxeItem extends Item implements VanillaModeledPolymerItem {
 
@@ -62,7 +63,7 @@ public class TestPickaxeItem extends Item implements VanillaModeledPolymerItem {
     @Override
     public void modifyBasePolymerItemStack(ItemStack out, ItemStack stack, PacketContext context, HolderLookup.Provider lookup) {
         VanillaModeledPolymerItem.super.modifyBasePolymerItemStack(out, stack, context, lookup);
-        out.set(DataComponents.CONSUMABLE, new Consumable(999999f, ItemUseAnimation.NONE, Holder.direct(SoundEvents.EMPTY), false, List.of()));
+        out.set(DataComponents.CONSUMABLE, new Consumable(999999f, ItemUseAnimation.NONE, Optional.empty(), false, List.of()));
         out.set(DataComponents.USE_EFFECTS, new UseEffects(true, false, 1));
     }
 

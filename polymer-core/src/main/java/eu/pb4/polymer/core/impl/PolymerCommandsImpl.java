@@ -23,10 +23,13 @@ import eu.pb4.polymer.resourcepack.api.PolymerResourcePackUtils;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.BooleanArgument;
 import net.minecraft.commands.arguments.IdentifierArgument;
 import net.minecraft.commands.arguments.ResourceArgument;
 import net.minecraft.commands.arguments.UuidArgument;
+import net.minecraft.commands.suggestions.CustomSuggestion;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -69,7 +72,7 @@ public class PolymerCommandsImpl {
         command.then(literal("stats")
                         .requires(CommonImplUtils.permission("command/stats", 0))
                         .executes(PolymerCommandsImpl::statsGeneral)
-                        .then(argument("type", ResourceArgument.resource(access, Registries.STAT_TYPE)).executes(PolymerCommandsImpl::stats))
+                        .then(argument("type", ResourceArgument.resource(Registries.STAT_TYPE)).executes(PolymerCommandsImpl::stats))
                 )
                 .then(literal("effects")
                         .requires(CommonImplUtils.permission("command/effects", 0))
@@ -95,14 +98,17 @@ public class PolymerCommandsImpl {
                 .then(literal("creative")
                         .requires(CommonImplUtils.permission("command/creative", 0))
                         .then(argument("itemGroup", IdentifierArgument.id())
-                                .suggests((context, builder) -> {
+                                .suggests(SuggestionProviders.serverOnly((_, context, builder) -> {
                                     var remaining = builder.getRemaining().toLowerCase(Locale.ROOT);
+                                    if (!(context.getSource().entity() instanceof ServerPlayer player)) {
+                                        return builder.buildFuture();
+                                    }
 
-                                    var groups = PolymerCreativeModeTabUtils.getCreativeModeTabs(context.getSource().getPlayerOrException());
+                                    var groups = PolymerCreativeModeTabUtils.getCreativeModeTabs(player);
 
-                                    SharedSuggestionProvider.filterResources(groups, remaining, PolymerCreativeModeTabUtils::getId, group -> builder.suggest(PolymerCreativeModeTabUtils.getId(group).toString(), group.getDisplayName()));
+                                    SuggestionContext.filterResources(groups, remaining, PolymerCreativeModeTabUtils::getId, group -> builder.suggest(PolymerCreativeModeTabUtils.getId(group).toString(), group.getDisplayName()));
                                     return builder.buildFuture();
-                                })
+                                }))
                                 .executes(PolymerCommandsImpl::creativeTab)
                         )
                         .executes(PolymerCommandsImpl::creativeTab));
@@ -149,7 +155,7 @@ public class PolymerCommandsImpl {
                         })
                 )
                 .then(literal("set-pack-status")
-                        .then(Util.make(argument("status", BoolArgumentType.bool()), x -> {
+                        .then(Util.make(argument("status", BooleanArgument.bool()), x -> {
                                             if (CompatStatus.POLYMER_RESOURCE_PACK) {
                                                 x = x.executes((ctx) -> {
                                                     var status = ctx.getArgument("status", Boolean.class);
@@ -397,7 +403,7 @@ public class PolymerCommandsImpl {
         stack.remove(DataComponents.CUSTOM_DATA);
 
         context.getSource().sendSuccess(() -> (new TextComponentTagVisitor("")).visit(
-                ItemStack.OPTIONAL_CODEC.encodeStart(context.getSource().registryAccess().createSerializationContext(NbtOps.INSTANCE), stack).getOrThrow()
+                ItemStack.OPTIONAL_CODEC.encodeStart(context.getSource().holderGetters().createSerializationContext(NbtOps.INSTANCE), stack).getOrThrow()
         ), false);
 
         return 1;

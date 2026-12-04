@@ -28,6 +28,7 @@ import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.impl.creativetab.FabricCreativeModeTabImpl;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.client.gui.components.debug.DebugScreenEntries;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.core.BlockPos;
@@ -388,9 +389,9 @@ public class InternalClientRegistry {
     }
 
     public static void register() {
-        DebugScreenEntries.register(Identifier.fromNamespaceAndPath("polymer", "looking_at_server_block"), new LookingAtPolymerBlockDebugHudEntry());
-        DebugScreenEntries.register(Identifier.fromNamespaceAndPath("polymer", "looking_at_server_entity"), new LookingAtPolymerEntityDebugHudEntry());
-        DebugScreenEntries.register(Identifier.fromNamespaceAndPath("polymer", "server_info"), new PolymerInfoDebugHudEntry());
+        Registry.register(BuiltInClientRegistries.DEBUG_SCREEN_ENTRY, Identifier.fromNamespaceAndPath("polymer", "looking_at_server_block"), new LookingAtPolymerBlockDebugHudEntry());
+        Registry.register(BuiltInClientRegistries.DEBUG_SCREEN_ENTRY, Identifier.fromNamespaceAndPath("polymer", "looking_at_server_entity"), new LookingAtPolymerEntityDebugHudEntry());
+        Registry.register(BuiltInClientRegistries.DEBUG_SCREEN_ENTRY, Identifier.fromNamespaceAndPath("polymer", "server_info"), new PolymerInfoDebugHudEntry());
     }
 
     public static void updateBlockStatesPaletteProvider() {

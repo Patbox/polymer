@@ -6,7 +6,6 @@ import eu.pb4.polymer.soundpatcher.impl.SoundRemapperImpl;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.RegistryAccess;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.resources.ResourceKey;
@@ -19,11 +18,10 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.LevelEvent;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.storage.WritableLevelData;
-import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -32,6 +30,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.function.Function;
 
 @Mixin(ServerLevel.class)
@@ -39,12 +38,14 @@ public abstract class ServerLevelMixin extends Level {
     @Unique
     private final RandomSource soundSeedGenerator = RandomSource.createThreadSafe();
 
+    protected ServerLevelMixin(WritableLevelData levelData, ResourceKey<Level> dimension, RegistryAccess registryAccess, Holder<DimensionType> dimensionTypeRegistration, boolean isClientSide, int maxChainedNeighborUpdates) {
+        super(levelData, dimension, registryAccess, dimensionTypeRegistration, isClientSide, maxChainedNeighborUpdates);
+    }
+
     @Shadow
     public abstract List<ServerPlayer> players();
 
-    protected ServerLevelMixin(WritableLevelData levelData, ResourceKey<Level> dimension, RegistryAccess registryAccess, Holder<DimensionType> dimensionTypeRegistration, boolean isClientSide, boolean isDebug, long biomeZoomSeed, int maxChainedNeighborUpdates) {
-        super(levelData, dimension, registryAccess, dimensionTypeRegistration, isClientSide, isDebug, biomeZoomSeed, maxChainedNeighborUpdates);
-    }
+
 
     @Inject(method = "levelEvent", at = @At("TAIL"))
     private void handleSoundEvents(Entity source, int type, BlockPos pos, int data, CallbackInfo ci) {
@@ -54,16 +55,20 @@ public abstract class ServerLevelMixin extends Level {
 
         if (type == LevelEvent.PARTICLES_AND_SOUND_DESTROY_BLOCK) {
             var state = Block.stateById(data);
-            this.sendSoundToPlayersIfNeeded(state, pos, SoundType::getBreakSound, 0.5f, 0.8f);
+            this.sendSoundToPlayersIfNeeded(state, pos, BlockSoundSet::breakSound, 0.5f, 0.8f);
         } else if (type == LevelEvent.PARTICLES_AND_SOUND_DESTROY_PROGRESS) {
             var state = this.getBlockState(pos);
-            this.sendSoundToPlayersIfNeeded(state, pos, SoundType::getHitSound, 1 / 8f, 0.5f);
+            this.sendSoundToPlayersIfNeeded(state, pos, BlockSoundSet::hitSound, 1 / 8f, 0.5f);
         }
     }
 
     @Unique
-    private void sendSoundToPlayersIfNeeded(BlockState state, BlockPos pos, Function<SoundType, SoundEvent> soundGetter, float volume, float pitch) {
-        var group = state.getSoundType();
+    private void sendSoundToPlayersIfNeeded(BlockState state, BlockPos pos, Function<BlockSoundSet, Optional<Holder<SoundEvent>>> soundGetter, float volume, float pitch) {
+        var group = state.getSounds(this);
+        var realSound = soundGetter.apply(group);
+        if (realSound.isEmpty()) {
+            return;
+        }
 
         Packet<?> sound = null;
 
@@ -72,11 +77,11 @@ public abstract class ServerLevelMixin extends Level {
             double yd = pos.getY() - player.getY();
             double zd = pos.getZ() - player.getZ();
             if (xd * xd + yd * yd + zd * zd < 64 * 64) {
-                if (SoundRemapperImpl.SOUND_EXCEPTION_IGNORER.contains(soundGetter.apply(CoreBridge.getClientSideSoundGroup(state, player)).location())) {
+                if (SoundRemapperImpl.ignoreExceptionsOpt(CoreBridge.getClientSideSoundGroup(state, player), soundGetter)) {
                     if (sound == null) {
-                        sound = new ClientboundSoundPacket(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(soundGetter.apply(group)), SoundSource.BLOCKS,
+                        sound = new ClientboundSoundPacket(realSound.orElseThrow(), SoundSource.BLOCKS,
                                 pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
-                                (group.getVolume() + 1.0f) * volume, group.getPitch() * pitch,
+                                (group.volume() + 1.0f) * volume, group.pitch() * pitch,
                                 this.soundSeedGenerator.nextLong()
                         );
                     }

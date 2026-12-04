@@ -28,7 +28,7 @@ import java.util.Map;
 @ApiStatus.Internal
 public record PolymerBlockEntry(Identifier identifier, int numId, float hardness, MiningDeltaLogic miningDeltaLogic,
                                 Component text, BlockState visual, ItemStack visualStack) {
-    private static final StreamCodec<ByteBuf, BlockState> STATE = ByteBufCodecs.idMapper(Block.BLOCK_STATE_REGISTRY);
+    private static final StreamCodec<ByteBuf, BlockState> STATE = (StreamCodec<ByteBuf, BlockState>) (Object) Block.BLOCK_STATE_REGISTRY_STREAM_CODEC;
     public static final StreamCodec<ContextByteBuf, PolymerBlockEntry> CODEC = StreamCodec.ofMember(PolymerBlockEntry::write, PolymerBlockEntry::read);
 
     private static final Map<Class<?>, Boolean> HAS_OVERRIDDEN_DELTA = new IdentityHashMap<>();

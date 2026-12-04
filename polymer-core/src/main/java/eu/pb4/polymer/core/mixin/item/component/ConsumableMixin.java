@@ -8,6 +8,8 @@ import org.spongepowered.asm.mixin.Shadow;
 import net.fabricmc.fabric.api.networking.v1.context.PacketContext;
 
 import java.util.List;
+import java.util.Optional;
+
 import net.minecraft.core.Holder;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.item.ItemUseAnimation;
@@ -19,7 +21,7 @@ public abstract class ConsumableMixin implements TransformingComponent {
 
     @Shadow @Final private float consumeSeconds;
 
-    @Shadow @Final private Holder<SoundEvent> sound;
+    @Shadow @Final private Optional<Holder<SoundEvent>> sound;
 
     @Shadow @Final private boolean hasConsumeParticles;
 

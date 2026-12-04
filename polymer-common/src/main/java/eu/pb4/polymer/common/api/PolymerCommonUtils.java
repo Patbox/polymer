@@ -36,7 +36,7 @@ public final class PolymerCommonUtils {
             c.onResourcePackChange(handler, uuid, oldStatus, newStatus);
         }
     });
-    private final static String SAFE_CLIENT_SHA1 = "a64d116707456e8c6069776a558936d11a2674e1";
+    private final static String SAFE_CLIENT_SHA1 = "b8967e09e2fa0ef9919b7affbaced5fb2598c2a8";
     private final static String SAFE_CLIENT_URL = "https://piston-data.mojang.com/v1/objects/" + SAFE_CLIENT_SHA1 + "/client.jar";
     private static Path cachedClientPath;
     private static Path cachedClientJarRoot;

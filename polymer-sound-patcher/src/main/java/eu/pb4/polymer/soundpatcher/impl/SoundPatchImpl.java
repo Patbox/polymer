@@ -2,6 +2,11 @@ package eu.pb4.polymer.soundpatcher.impl;
 
 import com.google.gson.annotations.SerializedName;
 import eu.pb4.polymer.common.impl.CommonImpl;
+import eu.pb4.polymer.core.api.item.PolymerCreativeModeTabUtils;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
+
+import java.util.HashSet;
 
 public class SoundPatchImpl {
     public static final boolean FORCE_DISABLE;

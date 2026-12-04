@@ -3,6 +3,7 @@ package eu.pb4.polymer.core.impl.client.debug;
 import eu.pb4.polymer.core.api.client.ClientPolymerBlock;
 import eu.pb4.polymer.core.api.client.PolymerClientUtils;
 import eu.pb4.polymer.core.impl.client.InternalClientRegistry;
+import net.minecraft.client.gui.components.debug.DebugGroups;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -16,7 +17,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.LevelChunk;
 
 public class LookingAtPolymerEntityDebugHudEntry implements DebugScreenEntry {
-    private static final Identifier SECTION_ID = Identifier.withDefaultNamespace("looking_at_entity");
 
     @Override
     public void display(DebugScreenDisplayer lines, @Nullable Level world, @Nullable LevelChunk clientChunk, @Nullable LevelChunk chunk) {
@@ -33,7 +33,7 @@ public class LookingAtPolymerEntityDebugHudEntry implements DebugScreenEntry {
             list.add(String.valueOf(type.identifier()));
         }
 
-        lines.addToGroup(SECTION_ID, list);
+        lines.addToGroup(DebugGroups.LOOKING_AT_ENTITY, list);
     }
 
     @Override

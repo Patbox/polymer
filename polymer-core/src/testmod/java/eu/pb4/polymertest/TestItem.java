@@ -6,6 +6,7 @@ import net.minecraft.core.HolderLookup;
 import net.fabricmc.fabric.api.networking.v1.context.PacketContext;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.function.Consumer;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -65,7 +66,7 @@ public class TestItem extends SimplePolymerItem {
         var x = super.getPolymerItemStack(itemStack, tooltipType, context, lookup);
         x.set(DataComponents.RARITY, Rarity.EPIC);
         x.set(DataComponents.CONSUMABLE, new Consumable(PolymerCommonUtils.getPlayer(context) != null && PolymerCommonUtils.getPlayer(context).isCreative() ? Float.MAX_VALUE : 3, ItemUseAnimation.BOW,
-                BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.EMPTY), false, List.of()));
+                Optional.empty(), false, List.of()));
         return x;
     }
 

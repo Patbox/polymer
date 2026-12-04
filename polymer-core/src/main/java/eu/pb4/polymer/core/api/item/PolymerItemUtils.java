@@ -531,7 +531,7 @@ public final class PolymerItemUtils {
                     out.set(DataComponents.LORE, new ItemLore(lore));
                 }
             } else {
-                out.set(DataComponents.TOOLTIP_DISPLAY, new TooltipDisplay(true, ReferenceSortedSets.emptySet()));
+                out.set(DataComponents.TOOLTIP_DISPLAY, new TooltipDisplay(true, true, ReferenceSortedSets.emptySet()));
             }
         } catch (Throwable e) {
             if (PolymerImpl.LOG_MORE_ERRORS) {

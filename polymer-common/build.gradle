@@ -15,9 +15,7 @@ dependencies {
     compileOnly("com.terraformersmc:modmenu:18.0.0-alpha.5") {
         exclude(group: "net.fabricmc.fabric-api")
     }
-    compileOnly "me.lucko:fabric-permissions-api:0.7.0"
     compileOnly "xyz.nucleoid:disguiselib:1.4.0-legacy"
-
 }
 
 processResources {

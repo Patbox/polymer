@@ -109,7 +109,7 @@ public final class VirtualEntityUtils { private VirtualEntityUtils() {}
 
             return null;
         } else {
-            return new ClientboundEntityPositionSyncPacket(id, new PositionPath.Linear(newPos), yaw, pitch, false);
+            return new ClientboundEntityPositionSyncPacket(id, new PositionPath.Linear(newPos), yaw, pitch, yaw, false);
         }
     }
 

@@ -6,21 +6,20 @@ import eu.pb4.polymer.soundpatcher.impl.SoundRemapperImpl;
 import eu.pb4.polymer.soundpatcher.impl.SoundResourceGenerator;
 import eu.pb4.polymer.soundpatcher.impl.VanillaSoundJson;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import org.jetbrains.annotations.ApiStatus;
 
 @ApiStatus.Experimental
 public final class SoundPatcher {
     private SoundPatcher(){}
-    public static void markAsIgnoringSoundExclusions(SoundType soundGroup) {
-        markAsIgnoringSoundExclusions(soundGroup.getStepSound());
-        markAsIgnoringSoundExclusions(soundGroup.getBreakSound());
-        markAsIgnoringSoundExclusions(soundGroup.getFallSound());
-        markAsIgnoringSoundExclusions(soundGroup.getHitSound());
-        markAsIgnoringSoundExclusions(soundGroup.getPlaceSound());
+
+    public static void forceBlockSoundSetIntoServerSounds(ResourceKey<BlockSoundSet> key) {
+        SoundRemapperImpl.enable();
+        SoundRemapperImpl.SILENCED_BLOCK_SOUNDS.add(key.identifier());
     }
-    
+
     public static void markAsIgnoringSoundExclusions(SoundEvent soundEvent) {
         markAsIgnoringSoundExclusions(soundEvent.location());
     }
@@ -36,14 +35,6 @@ public final class SoundPatcher {
 
     public static void convertIntoServerSound(SoundEvent soundEvent) {
         convertIntoServerSound(soundEvent.location());
-    }
-
-    public static void convertIntoServerSound(SoundType soundGroup) {
-        convertIntoServerSound(soundGroup.getStepSound());
-        convertIntoServerSound(soundGroup.getBreakSound());
-        convertIntoServerSound(soundGroup.getFallSound());
-        convertIntoServerSound(soundGroup.getHitSound());
-        convertIntoServerSound(soundGroup.getPlaceSound());
     }
 
     public static SoundsAsset getVanillaSoundAsset() {

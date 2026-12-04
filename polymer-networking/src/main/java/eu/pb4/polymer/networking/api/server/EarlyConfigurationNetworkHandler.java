@@ -6,6 +6,7 @@ import eu.pb4.polymer.networking.impl.EarlyConfigurationConnectionMagic;
 import eu.pb4.polymer.networking.mixin.ConnectionAccessor;
 import net.fabricmc.fabric.api.networking.v1.context.PacketContext;
 import net.fabricmc.fabric.api.networking.v1.context.PacketContextProvider;
+import net.minecraft.ReportedException;
 import net.minecraft.network.Connection;
 import net.minecraft.network.DisconnectionDetails;
 import net.minecraft.network.TickablePacketListener;
@@ -232,6 +233,11 @@ public class EarlyConfigurationNetworkHandler implements ServerConfigurationPack
 
     protected final ServerLoginPacketListenerImpl getLoginNetworkHandler() {
         return this.context.loginHandler();
+    }
+
+    @Override
+    public void onPacketError(Packet<?> packet, Exception cause) throws ReportedException {
+
     }
 
     @ApiStatus.NonExtendable

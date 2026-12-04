@@ -1,6 +1,6 @@
 plugins {
     id 'version-catalog'
-    id 'net.fabricmc.fabric-loom' version '1.15.+'
+    id 'net.fabricmc.fabric-loom' version '1.19.+'
     id "me.modmuss50.mod-publish-plugin" version "2.2.0"
 }
 
@@ -15,12 +15,30 @@ base {
 version = project.mod_version + "+" + project.minecraft_version
 group = project.maven_group
 
-var field = com.google.gson.Gson.class.getDeclaredField("prettyPrinting");
+var field = com.google.gson.Gson.class.getDeclaredField("formattingStyle");
 field.setAccessible(true);
-field.setBoolean(net.fabricmc.loom.LoomGradlePlugin.GSON, false);
+field.set(net.fabricmc.loom.LoomGradlePlugin.GSON, com.google.gson.FormattingStyle.COMPACT);
 
 
 System.out.println(isStable ? "release" : "beta")
+
+sourceSets {
+    testmod {
+        runtimeClasspath += main.runtimeClasspath
+        compileClasspath += main.compileClasspath
+    }
+}
+
+loom {
+    runs {
+        testmodServer {
+            server()
+            ideConfigGenerated project.rootProject == project
+            name = "(Main) Test Mod Server"
+            source sourceSets.testmod
+        }
+    }
+}
 
 allprojects {
     processResources {
@@ -113,6 +131,10 @@ subprojects {
     }
 }
 
+def projectHack(value) {
+    return project(value)
+}
+
 dependencies {
     api project(path: ":polymer-autohost")
     api project(path: ":polymer-core")
@@ -130,6 +152,17 @@ dependencies {
     include(project(path: ":polymer-sound-patcher"))
     include(project(path: ":polymer-blocks"))
     include(project(path: ":polymer-virtual-entity"))
+
+    /*testmodImplementation project(path: ":polymer-autohost")
+    testmodImplementation projectHack(":polymer-autohost").sourceSets.testmod.output
+    testmodImplementation project(path: ":polymer-core")
+    testmodImplementation projectHack(":polymer-core").sourceSets.testmod.output
+    testmodImplementation project(path: ":polymer-common")
+    testmodImplementation project(path: ":polymer-resource-pack")
+    testmodImplementation project(path: ":polymer-resource-pack-extras")
+    testmodImplementation project(path: ":polymer-blocks")
+    testmodImplementation projectHack(":polymer-blocks").sourceSets.testmod.output
+    testmodImplementation project(path: ":polymer-virtual-entity")*/
 }
 
 

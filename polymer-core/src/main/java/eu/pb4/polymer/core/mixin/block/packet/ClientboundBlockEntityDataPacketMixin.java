@@ -4,6 +4,7 @@ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import eu.pb4.polymer.core.api.block.PolymerBlockUtils;
 import eu.pb4.polymer.core.impl.networking.TransformingPacketCodec;
 import eu.pb4.polymer.core.mixin.block.ClientboundBlockEntityDataPacketAccessor;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
@@ -20,7 +21,7 @@ public class ClientboundBlockEntityDataPacketMixin {
             if (packet.getTag() == null || packet.getTag().isEmpty() || context == null) {
                 return packet;
             }
-            var nbt = PolymerBlockUtils.transformBlockEntityNbt(context, packet.getType(), packet.getTag(), buf.registryAccess());
+            var nbt = PolymerBlockUtils.transformBlockEntityNbt(context, packet.getType(), packet.getTag(), buf.registries() instanceof HolderLookup.Provider provider ? provider : context.orElseThrow(PacketContext.REGISTRY_ACCESS));
             if (packet.getTag() == nbt) {
                 return packet;
             }

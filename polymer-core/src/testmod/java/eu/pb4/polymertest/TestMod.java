@@ -93,11 +93,12 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Climate;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.TntBlock;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.phys.BlockHitResult;
 import org.apache.commons.lang3.mutable.MutableInt;
 import org.jspecify.annotations.Nullable;
@@ -135,8 +136,7 @@ public class TestMod implements ModInitializer {
             })
             .build();
     public static Block FLUID_BLOCK;
-    public static TestFluid.Flowing FLOWING_FLUID;
-    public static TestFluid.Still STILL_FLUID;
+    public static TestFluid FLUID;
     public static BucketItem FLUID_BUCKET;
 
     public static Holder<Attribute> ATTRIBUTE = Registry.registerForHolder(BuiltInRegistries.ATTRIBUTE, Identifier.parse("test:attribute"),
@@ -149,7 +149,7 @@ public class TestMod implements ModInitializer {
                     new AttributeModifier(Identifier.parse("test:aaa"), 5, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND).build()), Items.DIAMOND_BLOCK));
     public static SimplePolymerItem ITEM_3 = registerItem(Identifier.fromNamespaceAndPath("test", "item_3"), (s) -> new SimplePolymerItem(s.fireResistant().stacksTo(99), Items.CHAINMAIL_CHESTPLATE));
     public static Block BLOCK = registerBlock(Identifier.fromNamespaceAndPath("test", "block"), (s) ->
-            new TestBlock(s.lightLevel((state) -> 15).sound(SoundType.IRON).strength(2f)));
+            new TestBlock(s.lightLevel((state) -> 15).sound(BlockSoundSets.IRON).strength(2f)));
     public static Block BLOCK_USE = registerBlock(Identifier.fromNamespaceAndPath("test", "block_use"), (s) -> new TestUseBlock(s
             .lightLevel((state) -> state.getValue(TestUseBlock.LIT) ? 15 : 0).strength(2f)));
     public static BlockItem BLOCK_ITEM = registerItem(Identifier.fromNamespaceAndPath("test", "block"), (s) -> new PolymerBlockItem(BLOCK, s, Items.STONE));
@@ -161,7 +161,7 @@ public class TestMod implements ModInitializer {
     public static Block BLOCK_FENCE = registerBlock(Identifier.fromNamespaceAndPath("test", "fence"), (s) -> new SimplePolymerBlock(s.lightLevel((state) -> 15).strength(2f), Blocks.NETHER_BRICK_FENCE));
     public static BlockItem BLOCK_FENCE_ITEM = registerItem(Identifier.fromNamespaceAndPath("test", "fence"), (s) ->  new PolymerBlockItem(BLOCK_FENCE, s, Items.NETHER_BRICK_FENCE));
     public static Block BLOCK_2 = registerBlock(Identifier.fromNamespaceAndPath("test", "block_2"), (s) -> new SimplePolymerBlock(
-            s.strength(2f).sound(SoundType.AMETHYST), Blocks.TNT));
+            s.strength(2f).sound(BlockSoundSets.AMETHYST_BLOCK), Blocks.TNT));
     public static Block BLOCK_3 = registerBlock(Identifier.fromNamespaceAndPath("test", "block_3"), (s) -> new Test3Block(s.strength(2f)));
     public static BlockItem BLOCK_ITEM_2 = registerItem(Identifier.fromNamespaceAndPath("test", "block_2"), (s) -> new PolymerBlockItem(BLOCK_2, s, Items.TNT));
     public static BlockItem BLOCK_ITEM_3 = registerItem(Identifier.fromNamespaceAndPath("test", "block_3"), (s) -> new PolymerBlockItem(BLOCK_3, s, Items.COBWEB));
@@ -215,14 +215,14 @@ public class TestMod implements ModInitializer {
     });
 
     public static MaceItem OVERLAY_ITEM = registerItem(Identifier.fromNamespaceAndPath("test", "overlay_item"), s -> new MaceItem(s.fireResistant()));
-    public static TntBlock OVERLAY_BLOCK = registerBlock(Identifier.fromNamespaceAndPath("test", "overlay_block"), s -> new TntBlock(s.sound(new SoundType(
+    public static TntBlock OVERLAY_BLOCK = registerBlock(Identifier.fromNamespaceAndPath("test", "overlay_block"), s -> new TntBlock(s/*.sound(new SoundType(
             0.8f, 1,
             SoundEvents.CREEPER_DEATH,
             SoundEvents.CREEPER_PRIMED,
             SoundEvents.SNIFFER_HAPPY,
             SoundEvents.SNIFFER_HURT,
             SoundEvents.GENERIC_EAT.value()
-    ))));
+    ))*/));
     public static BlockItem OVERLAY_BLOCK_ITEM = registerItem(Identifier.fromNamespaceAndPath("test", "overlay_block"), x -> new BlockItem(OVERLAY_BLOCK, x));
     public static EntityType<IronGolem> OVERLAY_ENTITY = registerEntity("overlay_entity",
             EntityType.Builder.of(IronGolem::new, MobCategory.CREATURE).sized(1f, 1.8f));
@@ -248,7 +248,7 @@ public class TestMod implements ModInitializer {
     public static final EntityType<UnrealBlockEntity> PHYSIC_ENTITY_3 = registerEntity("psych", EntityType.Builder.of(UnrealBlockEntity::new, MobCategory.CREATURE).sized(1, 1)
             .updateInterval(1));
 
-    public static final Item TEST_ENTITY_EGG = registerItem(Identifier.fromNamespaceAndPath("test", "spawn_egg"), (s) -> new PolymerSpawnEggItem(Items.COW_SPAWN_EGG, s.spawnEgg(ENTITY)));
+    public static final Item TEST_ENTITY_EGG = registerItem(Identifier.fromNamespaceAndPath("test", "spawn_egg"), (s) -> new PolymerSpawnEggItem(Items.COW_SPAWN_EGG, s.spawns(ENTITY)));
     public static Item TEST_FOOD;
     public static final Item TEST_FOOD_2 = registerItem(Identifier.fromNamespaceAndPath("test", "food2"), (s) -> new SimplePolymerItem(s.food(new FoodProperties.Builder().nutrition(1).saturationModifier(2).build()), Items.CAKE));
     public static final DataComponentType<String> TEST = register(BuiltInRegistries.DATA_COMPONENT_TYPE, Identifier.fromNamespaceAndPath("test", "test"),
@@ -351,10 +351,10 @@ public class TestMod implements ModInitializer {
         });
 
 
-        SoundPatcher.convertIntoServerSound(Blocks.TNT.defaultBlockState().getSoundType());
+        /*SoundPatcher.convertIntoServerSound(Blocks.TNT.defaultBlockState().getSoundType());
         SoundPatcher.convertIntoServerSound(Blocks.NOTE_BLOCK.defaultBlockState().getSoundType());
         SoundPatcher.convertIntoServerSound(Blocks.DISPENSER.defaultBlockState().getSoundType());
-        SoundPatcher.convertIntoServerSound(Blocks.EMERALD_BLOCK.defaultBlockState().getSoundType());
+        SoundPatcher.convertIntoServerSound(Blocks.EMERALD_BLOCK.defaultBlockState().getSoundType());*/
 
         PolymerBlockUtils.registerBlockEntity(END_GATEWAY_BE);
 
@@ -452,11 +452,10 @@ public class TestMod implements ModInitializer {
             registerItem(Identifier.fromNamespaceAndPath("test", "server_block"), (s) -> new PolymerBlockItem(t, s, Items.TINTED_GLASS));
         }
 
-        STILL_FLUID = register(BuiltInRegistries.FLUID, Identifier.fromNamespaceAndPath("test", "fluid"), new TestFluid.Still());
-        FLOWING_FLUID = register(BuiltInRegistries.FLUID, Identifier.fromNamespaceAndPath("test", "flowing_fluid"), new TestFluid.Flowing());
+        FLUID = register(BuiltInRegistries.FLUID, Identifier.fromNamespaceAndPath("test", "fluid"), new TestFluid(Fluid.Properties.of()));
         FLUID_BUCKET = registerItem(Identifier.fromNamespaceAndPath("test", "fluid_bucket"),
-                (s) -> new TestBucketItem(STILL_FLUID, s.craftRemainder(Items.BUCKET).stacksTo(1), Items.LAVA_BUCKET));
-        FLUID_BLOCK = registerBlock(Identifier.fromNamespaceAndPath("test", "fluid_block"), BlockBehaviour.Properties.ofFullCopy(Blocks.WATER), (s) -> new TestFluidBlock(STILL_FLUID, s));
+                (s) -> new TestBucketItem(FLUID, s.craftRemainder(Items.BUCKET).stacksTo(1), Items.LAVA_BUCKET));
+        FLUID_BLOCK = registerBlock(Identifier.fromNamespaceAndPath("test", "fluid_block"), BlockBehaviour.Properties.ofFullCopy(Blocks.WATER), (s) -> new TestFluidBlock(FLUID, s));
 
         regArmor(EquipmentSlot.HEAD, "shulker", "helmet");
         regArmor(EquipmentSlot.CHEST, "shulker", "chestplate");

@@ -2,6 +2,7 @@ package eu.pb4.polymer.core.impl.client.debug;
 
 import eu.pb4.polymer.core.api.client.ClientPolymerBlock;
 import eu.pb4.polymer.core.impl.client.InternalClientRegistry;
+import net.minecraft.client.gui.components.debug.DebugGroups;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -18,8 +19,6 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 
 public class LookingAtPolymerBlockDebugHudEntry implements DebugScreenEntry {
-    private static final Identifier SECTION_ID = Identifier.withDefaultNamespace("looking_at_block");
-
     @Override
     public void display(DebugScreenDisplayer lines, @Nullable Level world, @Nullable LevelChunk clientChunk, @Nullable LevelChunk chunk) {
         Entity entity = Minecraft.getInstance().getCameraEntity();
@@ -45,7 +44,7 @@ public class LookingAtPolymerBlockDebugHudEntry implements DebugScreenEntry {
                     });
                 }
             }
-            lines.addToGroup(SECTION_ID, list);
+            lines.addToGroup(DebugGroups.LOOKING_AT_BLOCK, list);
         }
     }
 

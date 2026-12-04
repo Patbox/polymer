@@ -6,6 +6,7 @@ import eu.pb4.polymer.common.api.PolymerCommonUtils;
 import eu.pb4.polymer.core.api.item.PolymerItemUtils;
 import eu.pb4.polymer.core.mixin.item.DataComponentPatchAccessor;
 import it.unimi.dsi.fastutil.objects.Reference2ObjectOpenHashMap;
+import net.minecraft.core.HolderLookup;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
@@ -23,7 +24,7 @@ public abstract class ItemStackPacketCodecMixin {
     @ModifyVariable(method = "encode(Lnet/minecraft/network/RegistryFriendlyByteBuf;Lnet/minecraft/world/item/ItemStack;)V", at = @At("HEAD"), ordinal = 0, argsOnly = true)
     private ItemStack polymer$replaceWithVanillaItem(ItemStack itemStack, @Local(argsOnly = true) RegistryFriendlyByteBuf buf) {
         if (PacketContext.get() instanceof PacketContext context) {
-            return PolymerItemUtils.getPolymerItemStack(itemStack, context, buf.registryAccess());
+            return PolymerItemUtils.getPolymerItemStack(itemStack, context, buf.registries() instanceof HolderLookup.Provider provider ? provider : context.orElseThrow(PacketContext.REGISTRY_ACCESS));
         }
         return itemStack;
     }
@@ -48,6 +49,10 @@ public abstract class ItemStackPacketCodecMixin {
     }
     @ModifyReturnValue(method = "decode(Lnet/minecraft/network/RegistryFriendlyByteBuf;)Lnet/minecraft/world/item/ItemStack;", at = @At(value = "RETURN", ordinal = 1))
     private ItemStack polymerCore$decodeItemStackServer(ItemStack stack, @Local(argsOnly = true) RegistryFriendlyByteBuf buf) {
-        return PolymerCommonUtils.isServerNetworkingThread() ? PolymerItemUtils.getRealItemStack(stack, PacketContext.orElseThrow(), buf.registryAccess()) : stack;
+        if (PolymerCommonUtils.isServerNetworkingThread()) {
+            var context = PacketContext.orElseThrow();
+            return PolymerItemUtils.getRealItemStack(stack, context, buf.registries() instanceof HolderLookup.Provider provider ? provider : context.orElseThrow(PacketContext.REGISTRY_ACCESS));
+        }
+        return stack;
     }
 }

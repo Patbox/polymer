@@ -18,7 +18,7 @@ public abstract class CommandsMixin {
     @Inject(method = "argument", at = @At("TAIL"))
     private static void polymer$handleSuggestions(String name, ArgumentType<?> type, CallbackInfoReturnable<RequiredArgumentBuilder<CommandSourceStack, ?>> cir) {
         if (type instanceof ItemArgument || type instanceof BlockStateArgument
-                || type instanceof ResourceOrIdArgument<?> || type instanceof ResourceArgument<?>) {
+                || type instanceof ResourceOrIdArgument || type instanceof ResourceArgument) {
             cir.getReturnValue().suggests(type::listSuggestions);
         }
     }

@@ -1,7 +1,9 @@
 package eu.pb4.polymer.networking.impl;
 
+import net.minecraft.ReportedException;
 import net.minecraft.network.ConnectionProtocol;
 import net.minecraft.network.DisconnectionDetails;
+import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.common.*;
 import net.minecraft.network.protocol.configuration.ServerConfigurationPacketListener;
 import net.minecraft.network.protocol.configuration.ServerboundAcceptCodeOfConductPacket;
@@ -377,6 +379,11 @@ public record FallbackServerPacketHandler(ConnectionProtocol phase,
 
     @Override
     public void handlePingRequest(ServerboundPingRequestPacket packet) {
+
+    }
+
+    @Override
+    public void onPacketError(Packet<?> packet, Exception cause) throws ReportedException {
 
     }
 }

@@ -147,7 +147,7 @@ public class AnimatedBlock extends FallingBlock implements PolymerBlock, BlockWi
         protected void onAttachmentSet(HolderAttachment attachment, @Nullable HolderAttachment oldAttachment) {
             if (attachment instanceof ChunkAttachment chunkAttachment) {
                 var pos = BlockPos.containing(attachment.getPos());
-                this.centralElement.setGlowColorOverride(chunkAttachment.getChunk().getNoiseBiome(
+                this.centralElement.setGlowColorOverride(chunkAttachment.getChunk().getBiome(
                         QuartPos.fromBlock(pos.getX()),
                         QuartPos.fromBlock(pos.getY()),
                         QuartPos.fromBlock(pos.getZ())

@@ -170,7 +170,7 @@ public abstract class GenericEntityElement extends AbstractElement {
         }
 
         if (this.lastSyncedPos == null || this.alwaysSyncAbsolutePosition || this.updatesSinceLastAbsolutePositionSync > 200) {
-            packet = new ClientboundEntityPositionSyncPacket(this.id, new PositionPath.Linear(pos), this.yaw, this.pitch, false);
+            packet = new ClientboundEntityPositionSyncPacket(this.id, new PositionPath.Linear(pos), this.yaw, this.pitch, this.yaw, false);
             this.updatesSinceLastAbsolutePositionSync = 0;
         } else {
             packet = VirtualEntityUtils.createMovePacket(this.id, this.lastSyncedPos, pos, this.isRotationDirty, this.yaw, this.pitch);

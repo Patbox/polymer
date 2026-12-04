@@ -163,9 +163,9 @@ public record TestDialogImageBody(String image, boolean dither) implements Dialo
     }
 
     private static int applyError(int pixelColor, int errorR, int errorG, int errorB, double quantConst) {
-        int pR = Mth.clamp( ARGB.red(pixelColor) + (int) ((double) errorR * quantConst), 0, 255);
-        int pG = Mth.clamp(ARGB.green(pixelColor) + (int) ((double) errorG * quantConst), 0, 255);
-        int pB = Mth.clamp(ARGB.blue(pixelColor) + (int) ((double) errorB * quantConst), 0, 255);
+        int pR = Math.clamp( ARGB.red(pixelColor) + (int) ((double) errorR * quantConst), 0, 255);
+        int pG = Math.clamp(ARGB.green(pixelColor) + (int) ((double) errorG * quantConst), 0, 255);
+        int pB = Math.clamp(ARGB.blue(pixelColor) + (int) ((double) errorB * quantConst), 0, 255);
         return ARGB.color(ARGB.alpha(pixelColor), pR, pG, pB);
     }
 }

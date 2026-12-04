@@ -4,6 +4,7 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import eu.pb4.polymer.common.api.PolymerCommonUtils;
+import net.minecraft.commands.Commands;
 import org.jetbrains.annotations.ApiStatus;
 
 import java.net.URI;
@@ -122,13 +123,13 @@ public class CommonCommands {
         }
     }
 
-    public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext access) {
+    public static void register(CommandDispatcher<CommandSourceStack> dispatcher, Commands.CommandSelection commandSelection, CommandBuildContext context) {
         var command = literal("polymer")
                 .requires(CommonImplUtils.permission("command.core", CommonImpl.CORE_COMMAND_MINIMAL_OP))
                 .executes(CommonCommands::about);
 
         for (var consumer : COMMANDS) {
-            consumer.accept(command, access);
+            consumer.accept(command, context);
         }
 
         if (CommonImpl.DEVELOPER_MODE) {
@@ -136,7 +137,7 @@ public class CommonCommands {
                     .requires(CommonImplUtils.permission("command.dev", 3));
 
             for (var consumer : COMMANDS_DEV) {
-                consumer.accept(dev, access);
+                consumer.accept(dev, context);
             }
 
             dev.then(literal("is_bedrock").executes((ctx) -> {

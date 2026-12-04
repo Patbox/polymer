@@ -13,7 +13,7 @@ import net.fabricmc.fabric.api.networking.v1.context.PacketContext;
 
 @Mixin(targets = "net/minecraft/network/protocol/game/ClientboundLevelChunkPacketData$BlockEntityInfo")
 public class BlockEntityInfoMixin {
-    @ModifyExpressionValue(method = "create", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/entity/BlockEntity;getUpdateTag(Lnet/minecraft/core/HolderLookup$Provider;)Lnet/minecraft/nbt/CompoundTag;"))
+    @ModifyExpressionValue(method = "create", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/entity/BlockEntity;getUpdateTag(Lnet/minecraft/core/HolderGetter$Provider;)Lnet/minecraft/nbt/CompoundTag;"))
     private static CompoundTag changeNbt(CompoundTag original, @Local(argsOnly = true) BlockEntity blockEntity) {
         var x = PacketContext.get();
         if (x == null) {

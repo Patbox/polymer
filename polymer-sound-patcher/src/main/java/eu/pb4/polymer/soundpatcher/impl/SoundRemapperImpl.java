@@ -1,21 +1,24 @@
 package eu.pb4.polymer.soundpatcher.impl;
 
 import eu.pb4.polymer.common.api.ScopedOverride;
+import net.minecraft.core.Holder;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Unit;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
+import org.jspecify.annotations.Nullable;
 
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
+import java.util.function.Function;
 
 public class SoundRemapperImpl {
     public static final ThreadLocal<Unit> IGNORE_PLAY_SOUND_EXCLUSION = new ThreadLocal<>();
 
-    private static boolean ignored = true;
+    private static boolean ignored = !SoundPatchImpl.VANILLA_BLOCK_SOUNDS || SoundPatchImpl.FORCE_DISABLE;
     private static final Map<Identifier, Identifier> REMAPPED_SOUND_IDS = new HashMap<>();
     public static final Set<Identifier> SOUND_EXCEPTION_IGNORER = new HashSet<>();
+    public static final HashSet<Identifier> SILENCED_BLOCK_SOUNDS = new HashSet<>();
 
     public static SoundEvent remap(SoundEvent event) {
         if (ignored) {
@@ -63,5 +66,30 @@ public class SoundRemapperImpl {
         }
 
         return SOUND_EXCEPTION_IGNORER.contains(value.location());
+    }
+    public static boolean ignoreExceptionsOpt(Optional<Holder<BlockSoundSet>> value, Function<BlockSoundSet, Optional<Holder<SoundEvent>>> mapper) {
+        return ignoreExceptions(value, mapper.andThen(x -> x.orElse(null)));
+    }
+
+    public static boolean ignoreExceptions(Optional<Holder<BlockSoundSet>> value, Function<BlockSoundSet, @Nullable Holder<SoundEvent>> mapper) {
+        if (ignored) {
+            return false;
+        }
+
+        if (IGNORE_PLAY_SOUND_EXCLUSION.get() != null || SoundPatchImpl.VANILLA_BLOCK_SOUNDS) {
+            return true;
+        }
+
+        if (value.isEmpty()) {
+            return false;
+        }
+
+        if (SILENCED_BLOCK_SOUNDS.contains(value.orElseThrow().unwrapKey().orElseThrow().identifier())) {
+            return true;
+        }
+
+        var sound = mapper.apply(value.get().value());
+
+        return sound != null && SOUND_EXCEPTION_IGNORER.contains(sound.value().location());
     }
 }

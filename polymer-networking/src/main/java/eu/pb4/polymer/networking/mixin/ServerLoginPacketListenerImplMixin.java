@@ -34,13 +34,13 @@ public abstract class ServerLoginPacketListenerImplMixin implements PacketListen
     @Shadow @Final
     Connection connection;
 
-    @Shadow @Nullable private GameProfile authenticatedProfile;
-
     @Shadow public abstract void handleLoginAcknowledgement(ServerboundLoginAcknowledgedPacket packet);
 
     @Shadow @Final
     MinecraftServer server;
-    
+
+    @Shadow
+    private @Nullable GameProfile resolvedUserProfile;
     @Unique
     private boolean polymerNet$ignoreCall = false;
 
@@ -76,7 +76,7 @@ public abstract class ServerLoginPacketListenerImplMixin implements PacketListen
         }
     }
 
-    @Inject(method = "handleLoginAcknowledgement", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "handleLoginAcknowledgement", at = @At(value = "INVOKE", target = "Lorg/apache/commons/lang3/Validate;validState(ZLjava/lang/String;[Ljava/lang/Object;)V"), cancellable = true)
     private void polymerNet$prePlayHandshakeHackfest(ServerboundLoginAcknowledgedPacket packet, CallbackInfo ci) {
         if (this.polymerNet$ignoreCall || EarlyConfigurationConnectionMagic.isEmpty()) {
             return;
@@ -84,7 +84,7 @@ public abstract class ServerLoginPacketListenerImplMixin implements PacketListen
         ci.cancel();
         this.connection.setupOutboundProtocol(ConfigurationProtocols.CLIENTBOUND);
         var defaultOptions = ClientInformation.createDefault();
-        EarlyConfigurationConnectionMagic.handle(this.authenticatedProfile, defaultOptions, (ServerLoginPacketListenerImpl) (Object) this, this.server, connection, (context) -> {
+        EarlyConfigurationConnectionMagic.handle(this.resolvedUserProfile, defaultOptions, (ServerLoginPacketListenerImpl) (Object) this, this.server, connection, (context) -> {
             ((ExtConnection) connection).polymerNet$wrongPacketConsumer(context.storedPackets()::add);
 
             if (connection.isConnected()) {
@@ -112,7 +112,7 @@ public abstract class ServerLoginPacketListenerImplMixin implements PacketListen
     @ModifyArg(method = "handleLoginAcknowledgement", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/network/ServerConfigurationPacketListenerImpl;<init>(Lnet/minecraft/server/MinecraftServer;Lnet/minecraft/network/Connection;Lnet/minecraft/server/network/CommonListenerCookie;)V"))
     private CommonListenerCookie polymerNet$swapClientData(CommonListenerCookie clientData) {
         if (this.polymerNet$overrideOptions != null) {
-            return new CommonListenerCookie(clientData.gameProfile(), clientData.latency(), this.polymerNet$overrideOptions.get(), clientData.transferred());
+            return new CommonListenerCookie(clientData.gameProfile(), clientData.latency(), this.polymerNet$overrideOptions.get(), clientData.transferred(), clientData.debugInfo());
         }
         return clientData;
     }

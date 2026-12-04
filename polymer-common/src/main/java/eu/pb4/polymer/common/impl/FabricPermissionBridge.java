@@ -1,6 +1,6 @@
 package eu.pb4.polymer.common.impl;
 
-import me.lucko.fabric.api.permissions.v0.Permissions;
+import net.fabricmc.fabric.api.permission.v1.PermissionPredicates;
 import net.fabricmc.fabric.api.util.TriState;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.commands.CommandSourceStack;
@@ -16,7 +16,6 @@ import java.util.function.Predicate;
  */
 public class FabricPermissionBridge {
     public static final boolean IS_LOADED = FabricLoader.getInstance().isModLoaded("fabric-permission-api-v1");
-    public static final boolean IS_LOADED_LEGACY = FabricLoader.getInstance().isModLoaded("fabric-permissions-api-v0");
 
     public static boolean checkPermission(Player player, Identifier permission, PermissionLevel level) {
         if (IS_LOADED) {
@@ -24,25 +23,6 @@ public class FabricPermissionBridge {
             if (res != TriState.DEFAULT) {
                 return res.get();
             }
-        }
-
-        if (IS_LOADED_LEGACY) {
-            return Permissions.check(player, permission.toShortLanguageKey().replace('/', '.'), level);
-        }
-
-        return player.permissions().hasPermission(new Permission.HasCommandLevel(level));
-    }
-
-    public static boolean checkPermission(CommandSourceStack player, Identifier permission, PermissionLevel level) {
-        if (IS_LOADED) {
-            var res = player.checkPermission(permission);
-            if (res != TriState.DEFAULT) {
-                return res.get();
-            }
-        }
-
-        if (IS_LOADED_LEGACY) {
-            return Permissions.check(player, permission.toShortLanguageKey().replace('/', '.'), level);
         }
 
         return player.permissions().hasPermission(new Permission.HasCommandLevel(level));
@@ -56,33 +36,14 @@ public class FabricPermissionBridge {
             }
         }
 
-        if (IS_LOADED_LEGACY) {
-            return Permissions.check(player, permission.toShortLanguageKey().replace('/', '.'), defaultValue);
-        }
-
-        return defaultValue;
-    }
-
-    public static boolean checkPermission(CommandSourceStack player, Identifier permission, boolean defaultValue) {
-        if (IS_LOADED) {
-            var res = player.checkPermission(permission);
-            if (res != TriState.DEFAULT) {
-                return res.get();
-            }
-        }
-
-        if (IS_LOADED_LEGACY) {
-            return Permissions.check(player, permission.toShortLanguageKey().replace('/', '.'), defaultValue);
-        }
-
         return defaultValue;
     }
 
     public static Predicate<CommandSourceStack> require(Identifier permission, PermissionLevel level) {
-        return ctx -> checkPermission(ctx, permission, level);
+        return PermissionPredicates.require(permission, level);
     }
 
     public static Predicate<CommandSourceStack> require(Identifier permission, boolean def) {
-        return ctx -> checkPermission(ctx, permission, def);
+        return PermissionPredicates.require(permission, def);
     }
 }

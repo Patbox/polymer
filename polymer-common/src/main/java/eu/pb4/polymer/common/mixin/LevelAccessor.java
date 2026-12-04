@@ -23,16 +23,8 @@ public interface LevelAccessor {
     void polymer$setThread(Thread thread);
 
     @Mutable
-    @Accessor("isDebug")
-    void polymer$setDebugWorld(boolean debugWorld);
-
-    @Mutable
     @Accessor("levelData")
     void polymer$setProperties(WritableLevelData properties);
-
-    @Mutable
-    @Accessor("biomeManager")
-    void polymer$setBiomeAccess(BiomeManager biomeAccess);
 
     @Mutable
     @Accessor("dimension")
