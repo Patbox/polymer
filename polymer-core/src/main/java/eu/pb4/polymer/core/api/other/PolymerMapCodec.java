@@ -5,10 +5,11 @@ import eu.pb4.polymer.core.api.block.BlockMapper;
 import eu.pb4.polymer.core.api.utils.PolymerObject;
 import eu.pb4.polymer.rsm.api.RegistrySyncUtils;
 import net.minecraft.core.Registry;
+import net.minecraft.core.dispenser.DispenseBehavior;
+import net.minecraft.core.dispenser.DropItemDispenseBehavior;
 import net.minecraft.server.dialog.Dialog;
 import net.minecraft.server.dialog.body.DialogBody;
 import net.minecraft.server.dialog.input.InputControl;
-import net.minecraft.util.Unit;
 import net.minecraft.world.item.enchantment.LevelBasedValue;
 import net.minecraft.world.item.enchantment.effects.AllOf;
 import net.minecraft.world.item.enchantment.effects.EnchantmentEntityEffect;
@@ -70,16 +71,34 @@ public class PolymerMapCodec<T> extends MapCodec<T> implements PolymerObject {
         return ofStatic(codec, new LevelBasedValue.Constant(0));
     }
 
+    public static <T extends DispenseBehavior> MapCodec<T> ofDispenseBehavior(MapCodec<T> codec) {
+        return ofStatic(codec, DropItemDispenseBehavior.INSTANCE);
+    }
+
     @SuppressWarnings("unchecked")
     @Nullable
     public static <T> PolymerMapCodec<T> getOverlay(MapEncoder<T> codec) {
         return codec instanceof PolymerMapCodec<T> ? (PolymerMapCodec<T>) codec : (PolymerMapCodec<T>) OVERLAYS.get(codec);
     }
 
+    @Deprecated
     public static <T extends A, A> void setOverlay(Registry<MapCodec<A>> registry, MapCodec<T> sourceCodec, PolymerMapCodec<T> codec) {
         //noinspection unchecked
         RegistrySyncUtils.setServerEntry(registry, (MapCodec<A>) sourceCodec);
         OVERLAYS.put(sourceCodec, codec);
+    }
+
+    public static <T extends A, A> void setOverlay(Registry<MapCodec<A>> registry, MapCodec<T> sourceCodec, A fallback) {
+        //noinspection unchecked
+        RegistrySyncUtils.setServerEntry(registry, (MapCodec<A>) sourceCodec);
+        OVERLAYS.put(sourceCodec, new PolymerMapCodec<>(sourceCodec, (_, _) -> fallback));
+    }
+
+    public static <T extends A, A> void setOverlay(Registry<MapCodec<A>> registry, MapCodec<T> sourceCodec, Transform<T, A> fallback) {
+        //noinspection unchecked
+        RegistrySyncUtils.setServerEntry(registry, (MapCodec<A>) sourceCodec);
+        //noinspection unchecked
+        OVERLAYS.put(sourceCodec, new PolymerMapCodec<>(sourceCodec, (Transform<T, Object>) fallback));
     }
 
     @ApiStatus.Internal

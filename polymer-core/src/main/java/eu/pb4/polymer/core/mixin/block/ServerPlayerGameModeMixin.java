@@ -48,10 +48,7 @@ public abstract class ServerPlayerGameModeMixin {
 
     @Shadow
     private boolean isDestroyingBlock;
-    @Shadow
-    private int delayedTickStart;
-    @Shadow
-    private int gameTicks;
+
     @Unique
     private int polymer$sequence = 0;
 
@@ -71,11 +68,6 @@ public abstract class ServerPlayerGameModeMixin {
     @Unique
     @Nullable
     private BlockState polymer$currentlyMinedState;
-
-    @ModifyArg(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayerGameMode;incrementDestroyProgress(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;I)F", ordinal = 0))
-    private int polymer$fixBrokenVanillaTickCountMojangPlsFix(int tickCount) {
-        return this.delayedTickStart == tickCount ? this.gameTicks - this.delayedTickStart : tickCount;
-    }
 
     @Inject(method = "incrementDestroyProgress", at = @At("TAIL"))
     private void polymer_breakIfTakingTooLong(BlockState state, BlockPos pos, int i, CallbackInfoReturnable<Float> cir) {

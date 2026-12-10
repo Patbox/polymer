@@ -617,7 +617,11 @@ public class DefaultModelData {
                     Pair.of(Blocks.SULFUR_BRICK_SLAB, Blocks.SULFUR_BRICKS),
                     Pair.of(Blocks.CINNABAR_SLAB, Blocks.CINNABAR),
                     Pair.of(Blocks.POLISHED_CINNABAR_SLAB, Blocks.POLISHED_CINNABAR),
-                    Pair.of(Blocks.CINNABAR_BRICK_SLAB, Blocks.CINNABAR_BRICKS)
+                    Pair.of(Blocks.CINNABAR_BRICK_SLAB, Blocks.CINNABAR_BRICKS),
+                    Pair.of(Blocks.CALCITE_SLAB, Blocks.CALCITE),
+                    Pair.of(Blocks.POLISHED_CALCITE_BRICK_SLAB, Blocks.POLISHED_CALCITE_BRICKS),
+                    Pair.of(Blocks.PACKED_ICE_BRICK_SLAB, Blocks.PACKED_ICE_BRICKS),
+                    Pair.of(Blocks.SNOW_BRICK_SLAB, Blocks.SNOW_BRICKS)
             ));
 
             for (var c : DyeColor.values()) {
