@@ -33,7 +33,7 @@ public abstract class BlockItemMixin {
     @WrapOperation(method = "place(Lnet/minecraft/world/item/context/BlockPlaceContext;)Lnet/minecraft/world/InteractionResult;", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;playSound(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Holder;Lnet/minecraft/sounds/SoundSource;FF)V"))
     private void wrapPlaySound(Level instance, Entity entity, BlockPos blockPos, Holder holder, SoundSource soundSource, float v, float a, Operation<Void> original, @Local(ordinal = 1) BlockState state) {
         original.call(instance,
-                SoundRemapperImpl.ignoreExceptions(CoreBridge.getClientSideSoundGroup(state, entity), this::getPlaceSound) ? null : entity,
+                SoundRemapperImpl.ignoreExceptions(CoreBridge.getClientSideSoundGroup(state, entity, instance), this::getPlaceSound) ? null : entity,
                 blockPos, holder, soundSource, v, a);
     }
 
