@@ -8,6 +8,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -20,6 +21,14 @@ public class CoreBridge {
         }
 
         return state.getSoundsAsHolder(entity.level());
+    }
+
+    public static Optional<Holder<BlockSoundSet>> getClientSideSoundGroup(BlockState state, Entity entity, Level level) {
+        if (entity == null) {
+            return state.getSoundsAsHolder(level);
+        }
+
+        return getClientSideSoundGroup(state, entity);
     }
 
     public static Optional<Holder<BlockSoundSet>> getClientSideSoundGroupBreaking(BlockState state, Entity entity) {
