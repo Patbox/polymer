@@ -10,6 +10,7 @@ import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.npc.villager.VillagerProfession;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.gamerules.GameRule;
 import net.minecraft.world.level.material.Fluid;
 
 @Environment(EnvType.CLIENT)
@@ -25,4 +26,5 @@ public interface ClientPolymerRegistries {
     PolymerRegistry<ClientPolymerEntry<MenuType<?>>> SCREEN_HANDLER = InternalClientRegistry.SCREEN_HANDLER;
     PolymerRegistry<ClientPolymerEntry<DataComponentType<?>>> DATA_COMPONENT_TYPE = InternalClientRegistry.DATA_COMPONENT_TYPE;
     PolymerRegistry<ClientPolymerEntry<DataComponentType<?>>> ENCHANTMENT_COMPONENT_TYPE = InternalClientRegistry.ENCHANTMENT_COMPONENT_TYPE;
+    PolymerRegistry<ClientPolymerEntry<GameRule<?>>> GAME_RULE = InternalClientRegistry.GAME_RULE;
 }

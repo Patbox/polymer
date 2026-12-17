@@ -150,6 +150,7 @@ public class PolymerServerProtocol {
         sendSync(handler, S2CPackets.SYNC_FLUID_ID, BuiltInRegistries.FLUID);
         sendSync(handler, S2CPackets.SYNC_DATA_COMPONENT_TYPE_ID, BuiltInRegistries.DATA_COMPONENT_TYPE);
         sendSync(handler, S2CPackets.SYNC_ENCHANTMENT_COMPONENT_TYPE_ID, BuiltInRegistries.ENCHANTMENT_EFFECT_COMPONENT_TYPE);
+        sendSync(handler, S2CPackets.SYNC_GAME_RULE_ID, BuiltInRegistries.GAME_RULE);
 
         if (fullSync) {
             sendSync(handler, S2CPackets.SYNC_TAGS_ID, (Registry<Registry<Object>>) BuiltInRegistries.REGISTRY, true, PolymerTagEntry::of);

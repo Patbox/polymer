@@ -8,21 +8,23 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.state.BlockState;
+import org.jspecify.annotations.Nullable;
 
 import java.util.Optional;
 
 public class CoreBridge {
-    public static Optional<Holder<BlockSoundSet>> getClientSideSoundGroup(BlockState state, Entity entity) {
+    public static Optional<Holder<BlockSoundSet>> getClientSideSoundGroup(BlockState state, Level level, @Nullable Entity entity) {
         if (CompatStatus.POLYMER_CORE && entity instanceof ServerPlayer player) {
             state = PolymerBlockUtils.getPolymerBlockState(state, player.connection.getPacketContext());
         }
 
-        return state.getSoundsAsHolder(entity.level());
+        return state.getSoundsAsHolder(level);
     }
 
-    public static Optional<Holder<BlockSoundSet>> getClientSideSoundGroupBreaking(BlockState state, Entity entity) {
+    public static Optional<Holder<BlockSoundSet>> getClientSideSoundGroupBreaking(BlockState state, Level level, @Nullable Entity entity) {
         if (CompatStatus.POLYMER_CORE && entity instanceof ServerPlayer player) {
             if (PolymerSyncedObject.getSyncedObject(BuiltInRegistries.BLOCK, state.getBlock()) instanceof PolymerBlock polymerBlock) {
                 state = PolymerBlockUtils.getBlockBreakBlockStateSafely(polymerBlock, state,
@@ -31,6 +33,6 @@ public class CoreBridge {
             state = PolymerBlockUtils.getPolymerBlockState(state, player.connection.getPacketContext());
         }
 
-        return state.getSoundsAsHolder(entity.level());
+        return state.getSoundsAsHolder(level);
     }
 }

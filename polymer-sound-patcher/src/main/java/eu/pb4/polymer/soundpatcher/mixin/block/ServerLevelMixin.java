@@ -77,7 +77,7 @@ public abstract class ServerLevelMixin extends Level {
             double yd = pos.getY() - player.getY();
             double zd = pos.getZ() - player.getZ();
             if (xd * xd + yd * yd + zd * zd < 64 * 64) {
-                if (SoundRemapperImpl.ignoreExceptionsOpt(CoreBridge.getClientSideSoundGroup(state, player), soundGetter)) {
+                if (SoundRemapperImpl.ignoreExceptionsOpt(CoreBridge.getClientSideSoundGroup(state, this, player), soundGetter)) {
                     if (sound == null) {
                         sound = new ClientboundSoundPacket(realSound.orElseThrow(), SoundSource.BLOCKS,
                                 pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,

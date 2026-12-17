@@ -121,6 +121,7 @@ public class PolymerClientProtocolHandler {
         registerGenericListHandler(S2CPackets.SYNC_FLUID, InternalClientRegistry.FLUID, BuiltInRegistries.FLUID);
         registerGenericListHandler(S2CPackets.SYNC_DATA_COMPONENT_TYPE, InternalClientRegistry.DATA_COMPONENT_TYPE, BuiltInRegistries.DATA_COMPONENT_TYPE);
         registerGenericListHandler(S2CPackets.SYNC_ENCHANTMENT_COMPONENT_TYPE, InternalClientRegistry.ENCHANTMENT_COMPONENT_TYPE, BuiltInRegistries.ENCHANTMENT_EFFECT_COMPONENT_TYPE);
+        registerGenericListHandler(S2CPackets.SYNC_GAME_RULE, InternalClientRegistry.GAME_RULE, BuiltInRegistries.GAME_RULE);
 
 
         registerGenericListHandler(S2CPackets.SYNC_TAGS, PolymerTagEntry.class, PolymerClientProtocolHandler::registerTag);

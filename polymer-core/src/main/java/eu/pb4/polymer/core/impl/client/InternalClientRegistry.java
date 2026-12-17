@@ -29,7 +29,6 @@ import net.fabricmc.fabric.impl.creativetab.FabricCreativeModeTabImpl;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.core.registries.BuiltInClientRegistries;
-import net.minecraft.client.gui.components.debug.DebugScreenEntries;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.IdMap;
@@ -53,6 +52,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.Strategy;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
+import net.minecraft.world.level.gamerules.GameRule;
 import net.minecraft.world.level.material.Fluid;
 import org.jetbrains.annotations.ApiStatus;
 import org.jspecify.annotations.Nullable;
@@ -80,8 +80,9 @@ public class InternalClientRegistry {
     public static final ImplPolymerRegistry<ClientPolymerEntry<MenuType<?>>> SCREEN_HANDLER = new ImplPolymerRegistry<>("screen_handler", "SH");
     public static final ImplPolymerRegistry<ClientPolymerEntry<DataComponentType<?>>> DATA_COMPONENT_TYPE = new ImplPolymerRegistry<>("data_component_type", "DC");
     public static final ImplPolymerRegistry<ClientPolymerEntry<DataComponentType<?>>> ENCHANTMENT_COMPONENT_TYPE = new ImplPolymerRegistry<>("enchantment_component_type", "EC");
+    public static final ImplPolymerRegistry<ClientPolymerEntry<GameRule<?>>> GAME_RULE = new ImplPolymerRegistry<>("game_rule", "GR");
     public static final ImplPolymerRegistry<InternalClientItemGroup> CREATIVE_TAB = new ImplPolymerRegistry<>("creative_tabs", "CT");
-    public static final List<ImplPolymerRegistry<?>> REGISTRIES = List.of(ITEMS, BLOCKS, BLOCK_ENTITY, ENTITY_TYPES, STATUS_EFFECT, VILLAGER_PROFESSIONS, FLUID, SCREEN_HANDLER, CREATIVE_TAB, DATA_COMPONENT_TYPE, ENCHANTMENT_COMPONENT_TYPE);
+    public static final List<ImplPolymerRegistry<?>> REGISTRIES = List.of(ITEMS, BLOCKS, BLOCK_ENTITY, ENTITY_TYPES, STATUS_EFFECT, VILLAGER_PROFESSIONS, FLUID, SCREEN_HANDLER, CREATIVE_TAB, DATA_COMPONENT_TYPE, ENCHANTMENT_COMPONENT_TYPE, GAME_RULE);
     public static final Map<Registry<?>, ImplPolymerRegistry<ClientPolymerEntry<?>>> BY_VANILLA = createRegMap();
     public static final Map<Identifier, ImplPolymerRegistry<ClientPolymerEntry<?>>> BY_VANILLA_ID = createRegMapId(BY_VANILLA);
     private static final Object2ObjectMap<String, DelayedAction> DELAYED_ACTIONS = new Object2ObjectArrayMap<>();
@@ -106,6 +107,7 @@ public class InternalClientRegistry {
         map.put(BuiltInRegistries.FLUID, FLUID);
         map.put(BuiltInRegistries.DATA_COMPONENT_TYPE, DATA_COMPONENT_TYPE);
         map.put(BuiltInRegistries.ENCHANTMENT_EFFECT_COMPONENT_TYPE, ENCHANTMENT_COMPONENT_TYPE);
+        map.put(BuiltInRegistries.GAME_RULE, GAME_RULE);
         return (Map<Registry<?>, ImplPolymerRegistry<ClientPolymerEntry<?>>>) (Object) map;
     }
 
@@ -188,6 +190,7 @@ public class InternalClientRegistry {
         setSimpleDecoder(BuiltInRegistries.MENU, SCREEN_HANDLER);
         setSimpleDecoder(BuiltInRegistries.DATA_COMPONENT_TYPE, DATA_COMPONENT_TYPE);
         setSimpleDecoder(BuiltInRegistries.ENCHANTMENT_EFFECT_COMPONENT_TYPE, ENCHANTMENT_COMPONENT_TYPE);
+        setSimpleDecoder(BuiltInRegistries.GAME_RULE, GAME_RULE);
     }
 
 

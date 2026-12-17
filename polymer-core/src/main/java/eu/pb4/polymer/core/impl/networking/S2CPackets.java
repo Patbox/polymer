@@ -29,6 +29,7 @@ public class S2CPackets {
     public static final Identifier SYNC_STATUS_EFFECT = id("sync/status_effect");
     public static final Identifier SYNC_DATA_COMPONENT_TYPE = id("sync/data_component_type");
     public static final Identifier SYNC_ENCHANTMENT_COMPONENT_TYPE = id("sync/enchantment_component_type");
+    public static final Identifier SYNC_GAME_RULE = id("sync/game_rule");
     public static final Identifier SYNC_VILLAGER_PROFESSION = id("sync/villager_profession");
     public static final Identifier SYNC_CREATIVE_TAB_DEFINE = id("sync/creative_tab/define");
     public static final Identifier SYNC_CREATIVE_TAB_REMOVE = id("sync/creative_tab/remove");
@@ -53,6 +54,7 @@ public class S2CPackets {
     public static final CustomPacketPayload.Type<PolymerGenericListPayload<IdValueEntry>> SYNC_VILLAGER_PROFESSION_ID;
     public static final CustomPacketPayload.Type<PolymerGenericListPayload<IdValueEntry>> SYNC_DATA_COMPONENT_TYPE_ID;
     public static final CustomPacketPayload.Type<PolymerGenericListPayload<IdValueEntry>> SYNC_ENCHANTMENT_COMPONENT_TYPE_ID;
+    public static final CustomPacketPayload.Type<PolymerGenericListPayload<IdValueEntry>> SYNC_GAME_RULE_ID;
     public static final CustomPacketPayload.Type<PolymerGenericListPayload<IdValueEntry>> SYNC_BLOCK_ENTITY_ID;
     public static final CustomPacketPayload.Type<PolymerGenericListPayload<IdValueEntry>> SYNC_STATUS_EFFECT_ID;
 
@@ -72,6 +74,7 @@ public class S2CPackets {
 
         SYNC_DATA_COMPONENT_TYPE_ID = registerList(SYNC_DATA_COMPONENT_TYPE, IdValueEntry.CODEC, baseVersion);
         SYNC_ENCHANTMENT_COMPONENT_TYPE_ID = registerList(SYNC_ENCHANTMENT_COMPONENT_TYPE, IdValueEntry.CODEC, baseVersion);
+        SYNC_GAME_RULE_ID = registerList(SYNC_GAME_RULE, IdValueEntry.CODEC, baseVersion);
         SYNC_FLUID_ID = registerList(SYNC_FLUID, IdValueEntry.CODEC, baseVersion);
         SYNC_VILLAGER_PROFESSION_ID = registerList(SYNC_VILLAGER_PROFESSION, IdValueEntry.CODEC, baseVersion);
         SYNC_BLOCK_ENTITY_ID = registerList(SYNC_BLOCK_ENTITY, IdValueEntry.CODEC, baseVersion);

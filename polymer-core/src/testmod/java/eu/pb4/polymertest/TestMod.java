@@ -12,6 +12,7 @@ import eu.pb4.polymer.core.api.entity.PolymerEntity;
 import eu.pb4.polymer.core.api.entity.PolymerEntityUtils;
 import eu.pb4.polymer.core.api.item.*;
 import eu.pb4.polymer.core.api.other.PolymerComponent;
+import eu.pb4.polymer.core.api.other.PolymerGameRule;
 import eu.pb4.polymer.core.api.other.PolymerStat;
 import eu.pb4.polymer.core.api.other.SimplePolymerPotion;
 import eu.pb4.polymer.core.api.utils.PolymerSyncUtils;
@@ -25,7 +26,6 @@ import eu.pb4.polymer.resourcepack.extras.api.format.item.ItemAsset;
 import eu.pb4.polymer.resourcepack.extras.api.format.item.model.ItemModel;
 import eu.pb4.polymer.resourcepack.extras.api.format.model.ModelAsset;
 import eu.pb4.polymer.resourcepack.extras.api.format.sound.SoundsAsset;
-import eu.pb4.polymer.soundpatcher.api.SoundPatcher;
 import eu.pb4.polymer.virtualentity.api.BlockWithElementHolder;
 import eu.pb4.polymer.virtualentity.api.data.EntityData;
 import net.fabricmc.api.EnvType;
@@ -36,7 +36,9 @@ import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.registry.RegistryEntryAddedCallback;
+import net.fabricmc.fabric.api.gamerule.v1.GameRuleBuilder;
 import net.fabricmc.fabric.api.item.v1.DefaultItemComponentEvents;
+import net.fabricmc.fabric.api.networking.v1.context.PacketContext;
 import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.fabricmc.fabric.api.recipe.v1.sync.RecipeSynchronization;
@@ -51,18 +53,12 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.protocol.game.ClientboundGameEventPacket;
-import net.minecraft.network.protocol.game.ClientboundHurtAnimationPacket;
-import net.minecraft.network.protocol.game.ClientboundPlayerAbilitiesPacket;
-import net.minecraft.network.protocol.game.ClientboundSetCameraPacket;
-import net.minecraft.network.protocol.game.ClientboundSetEntityDataPacket;
-import net.minecraft.network.protocol.game.ClientboundUpdateAttributesPacket;
+import net.minecraft.network.protocol.game.*;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.stats.StatFormatter;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
@@ -70,11 +66,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.*;
-import net.minecraft.world.entity.ai.attributes.Attribute;
-import net.minecraft.world.entity.ai.attributes.AttributeInstance;
-import net.minecraft.world.entity.ai.attributes.AttributeModifier;
-import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.ai.attributes.RangedAttribute;
+import net.minecraft.world.entity.ai.attributes.*;
 import net.minecraft.world.entity.animal.golem.IronGolem;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.player.Player;
@@ -98,11 +90,11 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.gamerules.GameRuleCategory;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.phys.BlockHitResult;
 import org.apache.commons.lang3.mutable.MutableInt;
 import org.jspecify.annotations.Nullable;
-import net.fabricmc.fabric.api.networking.v1.context.PacketContext;
 import org.spongepowered.asm.mixin.MixinEnvironment;
 
 import java.io.IOException;
@@ -117,11 +109,9 @@ import static net.minecraft.commands.Commands.literal;
 
 
 public class TestMod implements ModInitializer {
-    private static final Map<Registry<?>, List<Pair<Identifier, ?>>> REG_CACHE = new HashMap<>();
-
     public static final CreativeModeTab ITEM_GROUP = new CreativeModeTab.Builder(null, -1)
             .title(Component.translatable("testmod.itemgroup").withStyle(ChatFormatting.AQUA))
-            .icon(()-> new ItemStack(TestMod.TATER_BLOCK_ITEM))
+            .icon(() -> new ItemStack(TestMod.TATER_BLOCK_ITEM))
             .displayItems(new CreativeModeTab.DisplayItemsGenerator() {
                 @Override
                 public void accept(CreativeModeTab.ItemDisplayParameters arg, CreativeModeTab.Output entries) {
@@ -135,10 +125,30 @@ public class TestMod implements ModInitializer {
                 }
             })
             .build();
+    public static final RecipeType<TestRecipe> TEST_RECIPE_TYPE = RecipeType.register("test");
+    public static final RecipeSerializer<TestRecipe> TEST_RECIPE_SERIALIZER = new RecipeSerializer<>(ItemStackTemplate.CODEC.xmap(TestRecipe::new, TestRecipe::stack).fieldOf("item"), null);
+    public static final MobEffect STATUS_EFFECT = new TestStatusEffect();
+    public static final MobEffect STATUS_EFFECT_2 = new Test2StatusEffect();
+    public static final Potion POTION = new SimplePolymerPotion(new MobEffectInstance(Holder.direct(STATUS_EFFECT), 300));
+    public static final Potion POTION_2 = new SimplePolymerPotion(new MobEffectInstance(Holder.direct(STATUS_EFFECT_2), 300));
+    public static final Potion LONG_POTION = new SimplePolymerPotion("potion", new MobEffectInstance(Holder.direct(STATUS_EFFECT), 600));
+    public static final Potion LONG_POTION_2 = new SimplePolymerPotion("potion", new MobEffectInstance(Holder.direct(STATUS_EFFECT_2), 600));
+    private static final Map<Registry<?>, List<Pair<Identifier, ?>>> REG_CACHE = new HashMap<>();
+    public static final EntityType<TestEntity> ENTITY = registerEntity("entity", EntityType.Builder.of(TestEntity::new, MobCategory.CREATURE).sized(0.75f, 1.8f));
+    public static final EntityType<TestEntity2> ENTITY_2 = registerEntity("entity2", EntityType.Builder.of(TestEntity2::new, MobCategory.CREATURE).sized(0.75f, 1.8f));
+    public static final EntityType<TestEntity3> ENTITY_3 = registerEntity("entity3", EntityType.Builder.of(TestEntity3::new, MobCategory.CREATURE).sized(0.75f, 1.8f));
+    public static final EntityType<ClientTestEntity3> CLIENT_ENTITY_3 = registerEntity("cliententity3", EntityType.Builder.of(ClientTestEntity3::new, MobCategory.CREATURE).sized(0.75f, 1.8f));
+    public static final EntityType<UnrealBlockEntity> PHYSIC_ENTITY_3 = registerEntity("psych", EntityType.Builder.of(UnrealBlockEntity::new, MobCategory.CREATURE).sized(1, 1)
+            .updateInterval(1));
+    public static final Item TEST_ENTITY_EGG = registerItem(Identifier.fromNamespaceAndPath("test", "spawn_egg"), (s) -> new PolymerSpawnEggItem(Items.COW_SPAWN_EGG, s.spawns(ENTITY)));
+    public static final Item TEST_FOOD_2 = registerItem(Identifier.fromNamespaceAndPath("test", "food2"), (s) -> new SimplePolymerItem(s.food(new FoodProperties.Builder().nutrition(1).saturationModifier(2).build()), Items.CAKE));
+    public static final DataComponentType<String> TEST = register(BuiltInRegistries.DATA_COMPONENT_TYPE, Identifier.fromNamespaceAndPath("test", "test"),
+            DataComponentType.<String>builder().persistent(Codec.STRING).build());
+    public static final DataComponentType<Item> CLIENT_ITEM = register(BuiltInRegistries.DATA_COMPONENT_TYPE, Identifier.fromNamespaceAndPath("test", "item"),
+            DataComponentType.<Item>builder().persistent(BuiltInRegistries.ITEM.byNameCodec()).build());
     public static Block FLUID_BLOCK;
     public static TestFluid FLUID;
     public static BucketItem FLUID_BUCKET;
-
     public static Holder<Attribute> ATTRIBUTE = Registry.registerForHolder(BuiltInRegistries.ATTRIBUTE, Identifier.parse("test:attribute"),
             new RangedAttribute("test.attribute", 0, -5, 5)
                     .setSentiment(Attribute.Sentiment.POSITIVE).setSyncable(true));
@@ -159,7 +169,7 @@ public class TestMod implements ModInitializer {
     public static Block BLOCK_CLIENT = registerBlock(Identifier.fromNamespaceAndPath("test", "block_client"), (s) -> new TestClientBlock(s.lightLevel((state) -> 3).strength(2f)));
     public static BlockItem BLOCK_CLIENT_ITEM = registerItem(Identifier.fromNamespaceAndPath("test", "block_client"), (s) -> new TestClientBlockItem(BLOCK_CLIENT, s));
     public static Block BLOCK_FENCE = registerBlock(Identifier.fromNamespaceAndPath("test", "fence"), (s) -> new SimplePolymerBlock(s.lightLevel((state) -> 15).strength(2f), Blocks.NETHER_BRICK_FENCE));
-    public static BlockItem BLOCK_FENCE_ITEM = registerItem(Identifier.fromNamespaceAndPath("test", "fence"), (s) ->  new PolymerBlockItem(BLOCK_FENCE, s, Items.NETHER_BRICK_FENCE));
+    public static BlockItem BLOCK_FENCE_ITEM = registerItem(Identifier.fromNamespaceAndPath("test", "fence"), (s) -> new PolymerBlockItem(BLOCK_FENCE, s, Items.NETHER_BRICK_FENCE));
     public static Block BLOCK_2 = registerBlock(Identifier.fromNamespaceAndPath("test", "block_2"), (s) -> new SimplePolymerBlock(
             s.strength(2f).sound(BlockSoundSets.AMETHYST_BLOCK), Blocks.TNT));
     public static Block BLOCK_3 = registerBlock(Identifier.fromNamespaceAndPath("test", "block_3"), (s) -> new Test3Block(s.strength(2f)));
@@ -172,16 +182,13 @@ public class TestMod implements ModInitializer {
     public static TestScrollableItem SCROLLABLE = registerItem(Identifier.fromNamespaceAndPath("test", "scrollable"), (s) -> new TestScrollableItem(s));
     public static TestHelmetItem HELMET = registerItem(Identifier.fromNamespaceAndPath("test", "helmet"), TestHelmetItem::new);
     public static Block WRAPPED_BLOCK = registerBlock(Identifier.fromNamespaceAndPath("test", "wrapped"), BlockBehaviour.Properties.ofFullCopy(BLOCK), (s) -> new SimplePolymerBlock(s, BLOCK));
-    public static Block SELF_REFERENCE_BLOCK = registerBlock(Identifier.fromNamespaceAndPath("test", "self"),BlockBehaviour.Properties.ofFullCopy(Blocks.STONE), (s) -> new SelfReferenceBlock(s));
+    public static Block SELF_REFERENCE_BLOCK = registerBlock(Identifier.fromNamespaceAndPath("test", "self"), BlockBehaviour.Properties.ofFullCopy(Blocks.STONE), (s) -> new SelfReferenceBlock(s));
     public static Item WRAPPED_ITEM = registerItem(Identifier.fromNamespaceAndPath("test", "wrapped"), (s) -> new SimplePolymerItem(s, ITEM));
-
     public static Block WEAK_GLASS_BLOCK = registerBlock(Identifier.fromNamespaceAndPath("test", "glass"), BlockBehaviour.Properties.ofFullCopy(Blocks.GLASS), WeakGlassBlock::new);
     public static Item WEAK_GLASS_BLOCK_ITEM = registerItem(Identifier.fromNamespaceAndPath("test", "glass"), (s) -> new PolymerBlockItem(WEAK_GLASS_BLOCK, s, Items.GLASS));
-
     public static Block MANA_CAULDRON = registerBlock(Identifier.fromNamespaceAndPath("test", "mana_cauldron"), BlockBehaviour.Properties.ofFullCopy(Blocks.CAULDRON), ManaCauldron::new);
     public static Item MANA_CAULDRON_ITEM = registerItem(Identifier.fromNamespaceAndPath("test", "mana_cauldron"), (s) -> new PolymerBlockItem(MANA_CAULDRON, s, Items.CAULDRON));
-
-    public static Item CAMERA_ITEM = registerItem(Identifier.fromNamespaceAndPath("test", "camera"), (s) ->  new SimplePolymerItem(s.fireResistant().stacksTo(5), Items.IRON_DOOR) {
+    public static Item CAMERA_ITEM = registerItem(Identifier.fromNamespaceAndPath("test", "camera"), (s) -> new SimplePolymerItem(s.fireResistant().stacksTo(5), Items.IRON_DOOR) {
         @Override
         public InteractionResult interactLivingEntity(ItemStack stack, Player player, LivingEntity interactionTarget, InteractionHand usedHand) {
             if (player instanceof ServerPlayer serverPlayer) {
@@ -191,7 +198,6 @@ public class TestMod implements ModInitializer {
             return super.interactLivingEntity(stack, player, interactionTarget, usedHand);
         }
     });
-
     public static Item FACE_PUNCHER = registerItem(Identifier.fromNamespaceAndPath("test", "tilt"), (s) -> new SimplePolymerItem(s.fireResistant().stacksTo(1), Items.STONE_SWORD) {
 
         @Override
@@ -205,15 +211,13 @@ public class TestMod implements ModInitializer {
             return super.use(world, user, hand);
         }
     });
-
-    public static Item  FORCE_RIDER = registerItem(Identifier.fromNamespaceAndPath("test", "ride"), (s) ->  new SimplePolymerItem(s.fireResistant().stacksTo(1), Items.SADDLE) {
+    public static Item FORCE_RIDER = registerItem(Identifier.fromNamespaceAndPath("test", "ride"), (s) -> new SimplePolymerItem(s.fireResistant().stacksTo(1), Items.SADDLE) {
         @Override
         public InteractionResult interactLivingEntity(ItemStack stack, Player player, LivingEntity interactionTarget, InteractionHand usedHand) {
             player.startRiding(interactionTarget, true, true);
             return super.interactLivingEntity(stack, player, interactionTarget, usedHand);
         }
     });
-
     public static MaceItem OVERLAY_ITEM = registerItem(Identifier.fromNamespaceAndPath("test", "overlay_item"), s -> new MaceItem(s.fireResistant()));
     public static TntBlock OVERLAY_BLOCK = registerBlock(Identifier.fromNamespaceAndPath("test", "overlay_block"), s -> new TntBlock(s/*.sound(new SoundType(
             0.8f, 1,
@@ -226,48 +230,19 @@ public class TestMod implements ModInitializer {
     public static BlockItem OVERLAY_BLOCK_ITEM = registerItem(Identifier.fromNamespaceAndPath("test", "overlay_block"), x -> new BlockItem(OVERLAY_BLOCK, x));
     public static EntityType<IronGolem> OVERLAY_ENTITY = registerEntity("overlay_entity",
             EntityType.Builder.of(IronGolem::new, MobCategory.CREATURE).sized(1f, 1.8f));
-
     public static Identifier CUSTOM_STAT;
-
-    public static final RecipeType<TestRecipe> TEST_RECIPE_TYPE = RecipeType.register("test");
-    public static final RecipeSerializer<TestRecipe> TEST_RECIPE_SERIALIZER = new RecipeSerializer<>(ItemStackTemplate.CODEC.xmap(TestRecipe::new, TestRecipe::stack).fieldOf("item"), null);
-
-    public static final MobEffect STATUS_EFFECT = new TestStatusEffect();
-    public static final MobEffect STATUS_EFFECT_2 = new Test2StatusEffect();
-    public static final Potion POTION = new SimplePolymerPotion(new MobEffectInstance(Holder.direct(STATUS_EFFECT), 300));
-    public static final Potion POTION_2 = new SimplePolymerPotion(new MobEffectInstance(Holder.direct(STATUS_EFFECT_2), 300));
-    public static final Potion LONG_POTION = new SimplePolymerPotion("potion", new MobEffectInstance(Holder.direct(STATUS_EFFECT), 600));
-    public static final Potion LONG_POTION_2 = new SimplePolymerPotion("potion", new MobEffectInstance(Holder.direct(STATUS_EFFECT_2), 600));
-
-    public static final EntityType<TestEntity> ENTITY = registerEntity("entity", EntityType.Builder.of(TestEntity::new, MobCategory.CREATURE).sized(0.75f, 1.8f));
-
-    public static final EntityType<TestEntity2> ENTITY_2 = registerEntity("entity2", EntityType.Builder.of(TestEntity2::new, MobCategory.CREATURE).sized(0.75f, 1.8f));
-    public static final EntityType<TestEntity3> ENTITY_3 = registerEntity("entity3", EntityType.Builder.of(TestEntity3::new, MobCategory.CREATURE).sized(0.75f, 1.8f));
-    public static final EntityType<ClientTestEntity3> CLIENT_ENTITY_3 = registerEntity("cliententity3", EntityType.Builder.of(ClientTestEntity3::new, MobCategory.CREATURE).sized(0.75f, 1.8f));
-
-    public static final EntityType<UnrealBlockEntity> PHYSIC_ENTITY_3 = registerEntity("psych", EntityType.Builder.of(UnrealBlockEntity::new, MobCategory.CREATURE).sized(1, 1)
-            .updateInterval(1));
-
-    public static final Item TEST_ENTITY_EGG = registerItem(Identifier.fromNamespaceAndPath("test", "spawn_egg"), (s) -> new PolymerSpawnEggItem(Items.COW_SPAWN_EGG, s.spawns(ENTITY)));
     public static Item TEST_FOOD;
-    public static final Item TEST_FOOD_2 = registerItem(Identifier.fromNamespaceAndPath("test", "food2"), (s) -> new SimplePolymerItem(s.food(new FoodProperties.Builder().nutrition(1).saturationModifier(2).build()), Items.CAKE));
-    public static final DataComponentType<String> TEST = register(BuiltInRegistries.DATA_COMPONENT_TYPE, Identifier.fromNamespaceAndPath("test", "test"),
-            DataComponentType.<String>builder().persistent(Codec.STRING).build());
-
-    public static final DataComponentType<Item> CLIENT_ITEM = register(BuiltInRegistries.DATA_COMPONENT_TYPE, Identifier.fromNamespaceAndPath("test", "item"),
-            DataComponentType.<Item>builder().persistent(BuiltInRegistries.ITEM.byNameCodec()).build());
 
 
     //public static final SoundEvent GHOST_HURT = new PolymerSoundEvent(PolymerResourcePackUtils.getMainUuid(), Identifier.of("polymertest", "ghosthurt"), 16, true, SoundEvents.ENTITY_GHAST_HURT);
-    
-
     public static SimplePolymerItem ICE_ITEM = registerItem(Identifier.fromNamespaceAndPath("test", "ice"), (s) -> new ClickItem(s, Items.SNOWBALL, (player, hand) -> {
         //var tracker = new DataTracker(null);
         //tracker.startTracking(EntityAccessor.getFROZEN_TICKS(), Integer.MAX_VALUE);
         //player.networkHandler.sendPacket(new EntityTrackerUpdateS2CPacket(player.getId(), tracker.getChangedEntries()));
 
         var attributes = player.getAttributes().getSyncableAttributes();
-        var tmp = new AttributeInstance(Attributes.MOVEMENT_SPEED, (x) -> {});
+        var tmp = new AttributeInstance(Attributes.MOVEMENT_SPEED, (x) -> {
+        });
         tmp.setBaseValue(player.getAttributeBaseValue(Attributes.MOVEMENT_SPEED));
         tmp.addPermanentModifier(new AttributeModifier(Identifier.fromNamespaceAndPath("test", "test"), 0.05d, AttributeModifier.Operation.ADD_VALUE));
         attributes.add(tmp);
@@ -279,7 +254,6 @@ public class TestMod implements ModInitializer {
         player.connection.send(new ClientboundGameEventPacket(ClientboundGameEventPacket.CHANGE_GAME_MODE, GameType.SPECTATOR.getId()));
         player.connection.send(new ClientboundPlayerAbilitiesPacket(player.getAbilities()));
     }));
-
 
 
     public static SimplePolymerItem MARKER_TEST = registerItem(Identifier.fromNamespaceAndPath("test", "marker"), (s) -> new ClickItem(s, Items.BLAZE_ROD, (player, hand) -> {
@@ -313,9 +287,29 @@ public class TestMod implements ModInitializer {
     public static BlockItem END_GATEWAY_ITEM = registerItem(Identifier.fromNamespaceAndPath("test", "end_gateway"), (s) -> new PolymerBlockItem(END_GATEWAY, s, Items.CONCRETE_POWDER.black()));
 
 
-
     private static void regArmor(EquipmentSlot slot, String main, String id) {
         registerItem(Identifier.fromNamespaceAndPath("test", main + "_" + id), (s) -> new TestArmor(slot, Identifier.fromNamespaceAndPath("polymertest", "item/" + main + "_" + id), s));
+    }
+
+    public static <B, T extends B> T register(Registry<B> registry, Identifier id, T obj) {
+        REG_CACHE.computeIfAbsent(registry, (r) -> new ArrayList<>()).add(Pair.of(id, obj));
+        return obj;
+    }
+
+    public static <T extends Item> T registerItem(Identifier id, Function<Item.Properties, T> obj) {
+        return register(BuiltInRegistries.ITEM, id, obj.apply(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id))));
+    }
+
+    public static <T extends Block> T registerBlock(Identifier id, Function<BlockBehaviour.Properties, T> obj) {
+        return registerBlock(id, BlockBehaviour.Properties.of(), obj);
+    }
+
+    public static <T extends Block> T registerBlock(Identifier id, BlockBehaviour.Properties settings, Function<BlockBehaviour.Properties, T> obj) {
+        return register(BuiltInRegistries.BLOCK, id, obj.apply(settings.setId(ResourceKey.create(Registries.BLOCK, id))));
+    }
+
+    public static <T extends Entity> EntityType<T> registerEntity(String entity, EntityType.Builder<T> v) {
+        return register(BuiltInRegistries.ENTITY_TYPE, Identifier.fromNamespaceAndPath("test", entity), v.build(ResourceKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath("test", entity))));
     }
 
     public void onInitialize() {
@@ -422,7 +416,7 @@ public class TestMod implements ModInitializer {
         register(BuiltInRegistries.MOB_EFFECT, Identifier.fromNamespaceAndPath("test", "effect2"), STATUS_EFFECT_2);
 
         TEST_FOOD = registerItem(Identifier.fromNamespaceAndPath("test", "food"), (s) -> new SimplePolymerItem(s.food(new FoodProperties.Builder().nutrition(10).saturationModifier(20)
-                .alwaysEdible().build(),  Consumable.builder().onConsume(new ApplyStatusEffectsConsumeEffect(
+                .alwaysEdible().build(), Consumable.builder().onConsume(new ApplyStatusEffectsConsumeEffect(
                 new MobEffectInstance(BuiltInRegistries.MOB_EFFECT.get(Identifier.fromNamespaceAndPath("test", "effect")).get(), 20), 1)).build()), Items.POISONOUS_POTATO));
         registerItem(Identifier.fromNamespaceAndPath("test", "emerald"), (s) -> new SimplePolymerItem(s, Items.EMERALD));
 
@@ -498,10 +492,9 @@ public class TestMod implements ModInitializer {
             //    out.setNbt(virtual.getNbt());
             //    out.setCustomName(Text.literal("TEST VALUE: " + original.getNbt().getString("Test")).formatted(Formatting.WHITE));
             //    return out;
-           // }
+            // }
             return virtual;
         });
-
 
 
         CommandRegistrationCallback.EVENT.register((d, b, c) -> {
@@ -642,6 +635,10 @@ public class TestMod implements ModInitializer {
                 throw new IllegalStateException("Entity Helper broke");
             }
         });
+
+        var rule = GameRuleBuilder.forDouble(1234).minValue(0d).category(GameRuleCategory.MISC)
+                .buildAndRegister(Identifier.fromNamespaceAndPath("test", "rule"));
+        PolymerGameRule.registerOverlay(rule);
 
         ServerLifecycleEvents.SERVER_STARTED.register((s) -> {
             var creep = new Creeper(EntityTypes.CREEPER, s.overworld());
@@ -826,7 +823,7 @@ public class TestMod implements ModInitializer {
                         System.err.println("Error while parsing file: " + path);
                         e.printStackTrace();
                     }
-                };
+                }
                 System.out.println("Parsed " + value + " out of " + count + " blockstates!");
             } catch (Throwable e) {
                 e.printStackTrace();
@@ -840,25 +837,5 @@ public class TestMod implements ModInitializer {
                 e.printStackTrace();
             }
         }).run();
-    }
-    
-    public static <B, T extends B> T register(Registry<B> registry, Identifier id, T obj) {
-        REG_CACHE.computeIfAbsent(registry, (r) -> new ArrayList<>()).add(Pair.of(id, obj));
-        return obj;
-    }
-
-    public static <T extends Item> T registerItem(Identifier id, Function<Item.Properties, T> obj) {
-        return register(BuiltInRegistries.ITEM, id, obj.apply(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id))));
-    }
-
-    public static <T extends Block> T registerBlock(Identifier id, Function<BlockBehaviour.Properties, T> obj) {
-        return registerBlock(id, BlockBehaviour.Properties.of(), obj);
-    }
-    public static <T extends Block> T registerBlock(Identifier id, BlockBehaviour.Properties settings, Function<BlockBehaviour.Properties, T> obj) {
-        return register(BuiltInRegistries.BLOCK, id, obj.apply(settings.setId(ResourceKey.create(Registries.BLOCK, id))));
-    }
-
-    public static <T extends Entity> EntityType<T> registerEntity(String entity, EntityType.Builder<T> v) {
-        return register(BuiltInRegistries.ENTITY_TYPE, Identifier.fromNamespaceAndPath("test", entity), v.build(ResourceKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath("test", entity))));
     }
 }
